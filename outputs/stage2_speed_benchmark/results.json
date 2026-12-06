@@ -1,0 +1,374 @@
+{
+  "environment": {
+    "device": "cuda",
+    "hardware_device": "NVIDIA L4",
+    "torch_version": "2.14.1+cu130",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "triton_available": true,
+    "triton_version": "3.8.0",
+    "inductor_available": true,
+    "allow_tf32_matmul": false,
+    "resolved_auto_backend": "triton_compiled"
+  },
+  "pytest_live_cuda": {
+    "returncode": 0,
+    "summary_line": "======================== 81 passed in 89.14s (0:01:29) ========================="
+  },
+  "kernel_microbenchmark": {
+    "n_params": 1000000,
+    "device": "cuda",
+    "hardware_device": "NVIDIA L4",
+    "kernels": {
+      "Eager_5B_PlasticOnly": {
+        "n_params": 1000000.0,
+        "bytes_per_param": 5.0,
+        "hbm_bytes_per_param_step": 11.0,
+        "ms_per_step": 7.5168796599999155,
+        "effective_gb_s": 1.4633731677966126,
+        "speedup_vs_eager": 1.0
+      },
+      "Eager_5B_FullConsolidation": {
+        "n_params": 1000000.0,
+        "bytes_per_param": 5.0,
+        "hbm_bytes_per_param_step": 19.0,
+        "ms_per_step": 23.392678460000127,
+        "effective_gb_s": 0.8122199444791537,
+        "speedup_vs_eager": 1.0
+      },
+      "FastEager_5B_PlasticOnly": {
+        "n_params": 1000000.0,
+        "bytes_per_param": 5.0,
+        "hbm_bytes_per_param_step": 11.0,
+        "ms_per_step": 0.8573041350001631,
+        "effective_gb_s": 12.830919099670394,
+        "speedup_vs_eager": 8.768043163583348
+      },
+      "FastEager_5B_FullConsolidation": {
+        "n_params": 1000000.0,
+        "bytes_per_param": 5.0,
+        "hbm_bytes_per_param_step": 19.0,
+        "ms_per_step": 2.753450735000058,
+        "effective_gb_s": 6.9004321589939766,
+        "speedup_vs_eager": 8.495767933178449
+      },
+      "Triton_5B_PlasticOnly": {
+        "n_params": 1000000.0,
+        "bytes_per_param": 5.0,
+        "hbm_bytes_per_param_step": 11.0,
+        "ms_per_step": 1.8104912449999233,
+        "effective_gb_s": 6.075699084642889,
+        "speedup_vs_eager": 4.15184535178475
+      },
+      "Triton_5B_FullConsolidation": {
+        "n_params": 1000000.0,
+        "bytes_per_param": 5.0,
+        "hbm_bytes_per_param_step": 19.0,
+        "ms_per_step": 4.44908761999983,
+        "effective_gb_s": 4.270538506499616,
+        "speedup_vs_eager": 5.2578596912418245
+      },
+      "PyTorch_AdamW_12B": {
+        "n_params": 1000000.0,
+        "bytes_per_param": 12.0,
+        "hbm_bytes_per_param_step": 28.0,
+        "ms_per_step": 0.3387978850000195,
+        "effective_gb_s": 82.64514402148167,
+        "speedup_vs_eager": 69.04611715624725
+      }
+    }
+  },
+  "dual_scale_throughput": {
+    "device": "cuda",
+    "hardware_device": "NVIDIA L4",
+    "warmup": 15,
+    "iters": 50,
+    "dynamo_ipc_audit": {
+      "supported": true,
+      "graph_break_count": 0,
+      "graph_count": 1
+    },
+    "scales": {
+      "scale_a_277k": {
+        "arch": {
+          "n_blocks": 2,
+          "d_model": 128,
+          "n_heads": 4,
+          "d_ffn": 256,
+          "seq_len": 64,
+          "batch_size": 16
+        },
+        "variants": {
+          "Ref_Backprop_AdamW": {
+            "trainable_params": 276065.0,
+            "bytes_per_param": 12.0,
+            "steps_per_sec": 103.39910067597154,
+            "ms_per_step": 9.671264000000974,
+            "peak_vram_mb": 88.76953125,
+            "speedup_vs_eager": 6.618486537022844,
+            "ratio_vs_backprop": 1.0,
+            "vram_savings_vs_backprop_pct": 0.0
+          },
+          "eager": {
+            "trainable_params": 277617.0,
+            "bytes_per_param": 5.0,
+            "use_fused_qkv": false,
+            "steps_per_sec": 15.622771172468529,
+            "ms_per_step": 64.00913058000015,
+            "peak_vram_mb": 104.5478515625,
+            "speedup_vs_eager": 1.0,
+            "ratio_vs_backprop": 0.1510919444205479,
+            "vram_savings_vs_backprop_pct": -17.774477447744776
+          },
+          "fast_eager": {
+            "trainable_params": 277617.0,
+            "bytes_per_param": 5.0,
+            "use_fused_qkv": true,
+            "steps_per_sec": 15.093155685892905,
+            "ms_per_step": 66.25519677999932,
+            "peak_vram_mb": 108.2587890625,
+            "speedup_vs_eager": 0.9660997731625905,
+            "ratio_vs_backprop": 0.14596989323138607,
+            "vram_savings_vs_backprop_pct": -21.954895489548957
+          },
+          "triton": {
+            "trainable_params": 277617.0,
+            "bytes_per_param": 5.0,
+            "use_fused_qkv": true,
+            "steps_per_sec": 17.91195744512973,
+            "ms_per_step": 55.82862750000004,
+            "peak_vram_mb": 108.2587890625,
+            "speedup_vs_eager": 1.1465288230487147,
+            "ratio_vs_backprop": 0.17323126920863258,
+            "vram_savings_vs_backprop_pct": -21.954895489548957
+          },
+          "compiled": {
+            "trainable_params": 277617.0,
+            "bytes_per_param": 5.0,
+            "use_fused_qkv": true,
+            "steps_per_sec": 69.09463233180577,
+            "ms_per_step": 14.472904279999739,
+            "peak_vram_mb": 105.244140625,
+            "speedup_vs_eager": 4.4226873433036555,
+            "ratio_vs_backprop": 0.6682324302638966,
+            "vram_savings_vs_backprop_pct": -18.55885588558856
+          },
+          "triton_compiled": {
+            "trainable_params": 277617.0,
+            "bytes_per_param": 5.0,
+            "use_fused_qkv": true,
+            "steps_per_sec": 32.74888288386196,
+            "ms_per_step": 30.535392719999663,
+            "peak_vram_mb": 59.4091796875,
+            "speedup_vs_eager": 2.096227520862252,
+            "ratio_vs_backprop": 0.31672309207494226,
+            "vram_savings_vs_backprop_pct": 33.07480748074808
+          }
+        }
+      },
+      "scale_b_10m": {
+        "arch": {
+          "n_blocks": 4,
+          "d_model": 512,
+          "n_heads": 8,
+          "d_ffn": 1024,
+          "seq_len": 128,
+          "batch_size": 16
+        },
+        "variants": {
+          "Ref_Backprop_AdamW": {
+            "trainable_params": 8449121.0,
+            "bytes_per_param": 12.0,
+            "steps_per_sec": 44.85880212937891,
+            "ms_per_step": 22.292169039999408,
+            "peak_vram_mb": 474.86572265625,
+            "speedup_vs_eager": 8.249856930028193,
+            "ratio_vs_backprop": 1.0,
+            "vram_savings_vs_backprop_pct": 0.0
+          },
+          "eager": {
+            "trainable_params": 8450673.0,
+            "bytes_per_param": 5.0,
+            "use_fused_qkv": false,
+            "steps_per_sec": 5.437524857685697,
+            "ms_per_step": 183.90720523999903,
+            "peak_vram_mb": 635.333984375,
+            "speedup_vs_eager": 1.0,
+            "ratio_vs_backprop": 0.12121422328672829,
+            "vram_savings_vs_backprop_pct": -33.79234466980283
+          },
+          "fast_eager": {
+            "trainable_params": 8450673.0,
+            "bytes_per_param": 5.0,
+            "use_fused_qkv": true,
+            "steps_per_sec": 7.8008953746329315,
+            "ms_per_step": 128.1904130199996,
+            "peak_vram_mb": 684.376953125,
+            "speedup_vs_eager": 1.4346408667183776,
+            "ratio_vs_backprop": 0.1738988783546668,
+            "vram_savings_vs_backprop_pct": -44.12009974036657
+          },
+          "triton": {
+            "trainable_params": 8450673.0,
+            "bytes_per_param": 5.0,
+            "use_fused_qkv": true,
+            "steps_per_sec": 10.527455316698084,
+            "ms_per_step": 94.98971687999983,
+            "peak_vram_mb": 684.376953125,
+            "speedup_vs_eager": 1.9360748855829135,
+            "ratio_vs_backprop": 0.2346798134808742,
+            "vram_savings_vs_backprop_pct": -44.12009974036657
+          },
+          "compiled": {
+            "trainable_params": 8450673.0,
+            "bytes_per_param": 5.0,
+            "use_fused_qkv": true,
+            "steps_per_sec": 18.738108173510962,
+            "ms_per_step": 53.367180440000084,
+            "peak_vram_mb": 485.79443359375,
+            "speedup_vs_eager": 3.446073105675184,
+            "ratio_vs_backprop": 0.4177130748937009,
+            "vram_savings_vs_backprop_pct": -2.3014318397984628
+          },
+          "triton_compiled": {
+            "trainable_params": 8450673.0,
+            "bytes_per_param": 5.0,
+            "use_fused_qkv": true,
+            "steps_per_sec": 12.601476298837316,
+            "ms_per_step": 79.35578152000062,
+            "peak_vram_mb": 479.97265625,
+            "speedup_vs_eager": 2.3175022880172573,
+            "ratio_vs_backprop": 0.2809142398072275,
+            "vram_savings_vs_backprop_pct": -1.0754479319297705
+          }
+        }
+      }
+    }
+  },
+  "continual_parity": {
+    "variant": "P3_Spring_iPC_DendriticFFN",
+    "backend": "compiled",
+    "use_fused_qkv": true,
+    "seed": 42,
+    "steps_per_domain": 1500,
+    "total_steps": 6000,
+    "domain_order": [
+      "D1_Shakespeare",
+      "D2_PythonCode",
+      "D3_WikiProse",
+      "D4_StructuredJSON"
+    ],
+    "bpc_matrix": [
+      [
+        3.557496719174038,
+        6.48768843915249,
+        4.228243203112025,
+        7.936781549955076
+      ],
+      [
+        4.105292605363777,
+        3.957928998666116,
+        4.266637054379153,
+        4.781083455106671
+      ],
+      [
+        3.869028644022917,
+        4.659602907730449,
+        3.711804369042374,
+        5.408117438308272
+      ],
+      [
+        4.386531190788155,
+        4.733575741554258,
+        4.429575180628749,
+        1.7090050950958786
+      ]
+    ],
+    "final_avg_bpc": 3.8146718020167603,
+    "peak_avg_bpc": 3.234058795494602,
+    "forgetting_bpc": 0.7741506753628781,
+    "final_avg_ppl": 18.08469246729849,
+    "trainable_params": 277617,
+    "bytes_per_param": 5.0,
+    "pct_flexible": 28.472679987176576,
+    "pct_ceiling": 3.331208103250161,
+    "ffn_events": [
+      {
+        "step": 1505,
+        "module": "Block1_FFN",
+        "n_awakened": 64,
+        "active_count": 2.8356311321258545,
+        "specialized_occupancy": 0.734375
+      },
+      {
+        "step": 1505,
+        "module": "Block2_FFN",
+        "n_awakened": 64,
+        "active_count": 2.4798126220703125,
+        "specialized_occupancy": 0.890625
+      },
+      {
+        "step": 4510,
+        "module": "Block1_FFN",
+        "n_awakened": 64,
+        "active_count": 24.357311248779297,
+        "specialized_occupancy": 0.875
+      },
+      {
+        "step": 4510,
+        "module": "Block2_FFN",
+        "n_awakened": 64,
+        "active_count": 21.600967407226562,
+        "specialized_occupancy": 0.9609375
+      }
+    ],
+    "readout_events": [
+      {
+        "step": 1505,
+        "module": "LM_Head_Readout",
+        "n_awakened": 4,
+        "active_count": 0.11657170951366425,
+        "specialized_occupancy": 1.0
+      },
+      {
+        "step": 4540,
+        "module": "LM_Head_Readout",
+        "n_awakened": 4,
+        "active_count": 0.8128070831298828,
+        "specialized_occupancy": 1.0
+      }
+    ],
+    "ffn_survival": {
+      "survived": 256,
+      "newborns": 256,
+      "pct": 100.0
+    },
+    "readout_survival": {
+      "survived": 8,
+      "newborns": 8,
+      "pct": 100.0
+    },
+    "total_survival": {
+      "survived": 264,
+      "newborns": 264,
+      "pct": 100.0
+    },
+    "drift_audit": {
+      "max_locked_key_drift": 0.0,
+      "max_locked_tau_drift": 0.0,
+      "max_ceiling_w_drift": 0.0,
+      "max_ceiling_w0_drift": 0.0
+    },
+    "train_time_s": 200.3223650110001,
+    "total_wall_s": 203.50766339400002,
+    "steps_per_sec": 29.951723062327705,
+    "peak_vram_mb": 87.8017578125,
+    "hardware_device": "NVIDIA L4",
+    "samples": {
+      "D1_Shakespeare": "ROMEO:\nO, she doth teach the \": \"ste\"]}\n{\n{f3  \":  20333405, 41058,\n \"ltatexpricatems\": {\n         \"scatetus\":   \"tegore\"ative\": \",\n  1.96,\n       },\n \"lataticathich\":    ]\n}\n}\n   20\n},\n   ",
+      "D2_PythonCode": "def compute_local_spring(w, w0):\n          \": 222984,\n \"counteltelticy\": 21[\n {\n    19,\n             \"coument\":  ]}\n     506\n},\n                 \"t\"cayour          \":\n                    _         ",
+      "D3_WikiProse": "The history of scientific discovery 100acrore\"\": \"luppntieacromorel\", \"al\",\n 25\"icok\":  \",    05.8  ]\n       \": \"catelatexpendency_mepus\",\n}\n       ]}\n}\n{\n{\n}\n{3\":  \"id\"g816153476\n   \"tatata\":    ",
+      "D4_StructuredJSON": "{\"record_id\": 1042, \"status\": \"rce\", 0.7979, \"latency\"ency_ms\": 2350.0.3\"lel, him\": \": 1339}, \"prota\", \"texprategse\": \"stics\"onowe\": {\"ok\"e\"ry\"ud\":  03, fatelorus}, \": \"gexpry\", \"rexpexpriot\""
+    }
+  }
+}

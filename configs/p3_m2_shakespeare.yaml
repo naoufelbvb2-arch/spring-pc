@@ -1,0 +1,58 @@
+name: p3_m2_shakespeare
+mode: single_domain
+data_dir: data/text
+output_dir: outputs/p3_m2_shakespeare
+seeds: [42]
+device: auto
+batch_size: 16
+total_steps: 2000
+eval_every: 200
+eval_batches: 32
+val_fraction: 0.10
+prompt: "ROMEO:\n"
+gen_tokens: 180
+gen_temperature: 0.8
+bp_lr: 0.003
+bp_weight_decay: 0.01
+variants:
+  - Ref_Backprop_AdamW
+  - P3_iPC_T1_fp32
+  - P3_iPC_T2_fp32
+  - P3_iPC_T1_Compressed
+  - P3_iPC_T2_Compressed
+
+model:
+  arch:
+    vocab_size: 65
+    seq_len: 64
+    n_blocks: 2
+    d_model: 128
+    n_heads: 4
+    d_ffn: 256
+    rms_norm_eps: 1.0e-5
+    use_qk_norm: true
+    trainable_embeddings: false
+    orthonormal_embeddings: true
+  ipc:
+    T_relax: 2
+    eta_x: 0.02
+    node_step_damping: true
+    beta_ce: 1.0
+    eta_w: 0.002
+    rho_v: 0.99
+    eps_v: 1.0e-18
+    eta_min: 1.0e-4
+    eta_max: 1.0e12
+    weight_decay: 0.01
+  plasticity:
+    enabled: false
+    eta_lambda: 0.0
+    lambda_max: 100.0
+    kappa_floor: 0.0
+    eps: 1.0e-12
+    compress_tri_state: false
+  dendritic:
+    enabled: false
+    neurogenesis_enabled: false
+  readout:
+    enabled: false

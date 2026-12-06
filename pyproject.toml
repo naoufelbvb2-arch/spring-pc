@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spring-pc"
+version = "4.0.0"
+description = "Spring-PC: Zero-Autograd Tri-State Bayesian Elastic Predictive Coding, Dendritic Neurogenesis, and 5-Byte Compressed Continual Language Modeling"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.1.0",
+    "torchvision>=0.16.0",
+    "pyyaml>=6.0",
+    "numpy>=1.24.0",
+    "matplotlib>=3.7.0",
+    "psutil>=5.9.0",
+]
+
+[project.optional-dependencies]
+cuda = [
+    "triton>=3.0.0; platform_system == 'Linux'",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.4.0",
+    "mypy>=1.10.0",
+    "types-PyYAML>=6.0.12",
+]
+
+[project.scripts]
+spring-pc = "spring_pc.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+mypy_path = "src"
+packages = ["spring_pc"]
+
+[[tool.mypy.overrides]]
+module = [
+    "torchvision.*",
+    "matplotlib.*",
+    "psutil.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"

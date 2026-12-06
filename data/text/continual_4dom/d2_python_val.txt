@@ -1,0 +1,1183 @@
+99)
+    x = torch.rand((32, 16), generator=gen)
+    y = torch.randint(0, 6, (32,), generator=gen)
+
+    # Run Model C for 3 epochs and passively capture epoch-end mean(Lambda_W, Lambda_b)
+    policy_c = AdaptiveKalmanPolicy(plasticity)
+    net_c = SpringPCNetwork(physics, policy=policy_c, generator=make_generator(42))
+    budget_schedule: list[list[tuple[float, float]]] = []
+    for _epoch in range(3):
+        for _step in range(12):
+            net_c.train_step(x, y)
+        epoch_budget = [
+            (
+                float(layer.state.Lambda_W.mean().item()),
+                float(layer.state.Lambda_b.mean().item()),
+            )
+            for layer in net_c.layers
+        ]
+        budget_schedule.append(epoch_budget)
+
+    # Ensure Model C actually consolidated some non-zero precision
+    assert any(w_mean > 0.0 for w_mean, _ in budget_schedule[-1])
+
+    # Run Model B with Model C's recorded schedule
+    policy_b = MatchedBudgetUniformPolicy(budget_schedule, lambda_max=plasticity.Lambda_max)
+    net_b = SpringPCNetwork(physics, policy=policy_b, generator=make_generator(42))
+
+    for epoch in range(3):
+        for _step in range(12):
+            net_b.train_step(x, y)
+        net_b.on_epoch_end(epoch)
+
+        for idx, layer_b in enumerate(net_b.layers):
+            target_w, target_b = budget_schedule[epoch][idx]
+            mean_w = float(layer_b.state.Lambda_W.mean().item())
+            mean_b = float(layer_b.state.Lambda_b.mean().item())
+            # Exact budget parity
+            assert math.isclose(mean_w, target_w, rel_tol=1e-5, abs_tol=1e-6)
+            assert math.isclose(mean_b, target_b, rel_tol=1e-5, abs_tol=1e-6)
+            # Uniformity across all synapses in the layer
+            assert float(layer_b.state.Lambda_W.std(correction=0).item()) < 1e-6
+            assert float(layer_b.state.Lambda_b.std(correction=0).item()) < 1e-6
+
+            # On epoch 0 (first consolidation from Lambda == 0), Kalman snaps W0 == W identically
+            if epoch == 0 and target_w > 0.0:
+                assert torch.allclose(layer_b.state.W0, layer_b.state.W, atol=1e-6)
+
+
+def test_model_a_and_c_task_boundary_free() -> None:
+    """Verify Model A stays Lambda==0 forever and Model C ignores boundary hooks completely."""
+    physics = PhysicsConfig(dims=(12, 8, 4), T_relax=4)
+    net_a = SpringPCNetwork(physics, policy=BaselinePolicy(), generator=make_generator(1))
+    net_c = SpringPCNetwork(
+        physics, policy=AdaptiveKalmanPolicy(PlasticityConfig()), generator=make_generator(1)
+    )
+    assert net_a.policy is not None and net_a.policy.is_task_boundary_free
+    assert net_c.policy is not None and net_c.policy.is_task_boundary_free
+
+    x = torch.rand((8, 12), generator=make_generator(2))
+    y = torch.randint(0, 4, (8,), generator=make_generator(3))
+    for _ in range(5):
+        net_a.train_step(x, y)
+        net_c.train_step(x, y)
+
+    for layer in net_a.layers:
+        assert torch.all(layer.state.Lambda_W == 0.0)
+        assert torch.all(layer.state.Lambda_b == 0.0)
+
+    # Calling on_epoch_end / on_task_end on Model C must not mutate state whatsoever
+    snap_w = [layer.state.Lambda_W.clone() for layer in net_c.layers]
+    snap_w0 = [layer.state.W0.clone() for layer in net_c.layers]
+    net_c.on_epoch_end(0)
+    net_c.on_task_end(lambda: [net_c.build_eval_contexts(x)])
+    for idx, layer in enumerate(net_c.layers):
+        assert torch.equal(layer.state.Lambda_W, snap_w[idx])
+        assert torch.equal(layer.state.W0, snap_w0[idx])
+
+
+def test_model_d_boundary_freeze() -> None:
+    """Verify Model D keeps Lambda==0 during Task 0 and locks curvature/anchors at boundary."""
+    physics = PhysicsConfig(dims=(12, 8, 4), T_relax=4)
+    plasticity = PlasticityConfig(Lambda_max=100.0, ewc_lambda=10.0)
+    policy_d = OracleBoundaryEWCPolicy(plasticity)
+    assert not policy_d.is_task_boundary_free
+
+    net_d = SpringPCNetwork(physics, policy=policy_d, generator=make_generator(5))
+    x = torch.rand((16, 12), generator=make_generator(6))
+    y = torch.randint(0, 4, (16,), generator=make_generator(7))
+
+    # During task training: Lambda must stay strictly zero
+    for _ in range(5):
+        net_d.train_step(x, y)
+    for layer in net_d.layers:
+        assert torch.all(layer.state.Lambda_W == 0.0)
+        assert torch.all(layer.state.Lambda_b == 0.0)
+
+    # Explicit task boundary callback accumulates local_curvature and snaps W0 -> W
+    net_d.on_task_end(lambda: [net_d.build_eval_contexts(x[:8]), net_d.build_eval_contexts(x[8:])])
+    for layer in net_d.layers:
+        assert float(layer.state.Lambda_W.mean().item()) > 0.0
+        assert float(layer.state.Lambda_b.mean().item()) > 0.0
+        assert float(layer.state.Lambda_W.max().item()) <= plasticity.Lambda_max
+        # On Task 0 boundary (prior Lambda == 0), Kalman sets W0 == W wherever Lambda > 0
+        positive_mask = layer.state.Lambda_W > 0.0
+        assert torch.allclose(
+            layer.state.W0[positive_mask], layer.state.W[positive_mask], atol=1e-6
+        )
+
+
+def test_permuted_and_split_mnist_generators_and_normalization() -> None:
+    """Verify [0,1] exact zero background, standardize mode, deterministic perms, & Split pairs."""
+    raw_train = torch.zeros((100, 28, 28), dtype=torch.uint8)
+    raw_train[:, 10:18, 10:18] = 255
+    train_y = torch.arange(100, dtype=torch.long) % 10
+    raw_test = raw_train[:50].clone()
+    test_y = torch.arange(50, dtype=torch.long) % 10
+
+    x_zp = normalize_mnist_pixels(raw_train, "zero_preserving")
+    assert float(x_zp.min().item()) == 0.0
+    assert float(x_zp.max().item()) == 1.0
+    assert torch.all(x_zp[:, 0] == 0.0)  # corner background pixel strictly 0.0
+
+    x_std = normalize_mnist_pixels(raw_train, "standardize")
+    assert math.isclose(
+        float(x_std[0, 0].item()),
+        -MNIST_STANDARDIZE_MEAN / MNIST_STANDARDIZE_STD,
+        rel_tol=1e-5,
+    )
+
+    # Permuted MNIST determinism and Task 0 identity check
+    raw_tuple = (x_zp, train_y, normalize_mnist_pixels(raw_test, "zero_preserving"), test_y)
+    perm_a = build_permuted_mnist_tasks(3, permutation_seed=1234, raw_tensors=raw_tuple)
+    perm_b = build_permuted_mnist_tasks(3, permutation_seed=1234, raw_tensors=raw_tuple)
+    assert torch.equal(perm_a[0].train_x, x_zp)  # Task 0 is unpermuted
+    assert not torch.equal(perm_a[1].train_x, x_zp)  # Task 1 is permuted
+    for ta, tb in zip(perm_a, perm_b, strict=True):
+        assert torch.equal(ta.train_x, tb.train_x)
+        assert torch.equal(ta.test_x, tb.test_x)
+
+    # Split-MNIST exact class pairs {0,1}, {2,3}, {4,5}, {6,7}, {8,9}
+    split_tasks = build_split_mnist_tasks(5, raw_tensors=raw_tuple)
+    assert len(split_tasks) == 5
+    for idx, task in enumerate(split_tasks):
+        expected_pair = SPLIT_MNIST_CLASS_PAIRS[idx]
+        assert task.active_classes == expected_pair
+        assert set(task.train_y.tolist()) == set(expected_pair)
+        assert set(task.test_y.tolist()) == set(expected_pair)
+
+
+def test_controlled_runner_and_reporting_smoke(tmp_path: object) -> None:
+    """End-to-end smoke test of controlled A/B/C/D runner, Split-MNIST masking, and reports."""
+    from pathlib import Path
+
+    from spring_pc.domain.config import ExperimentConfig
+    from spring_pc.experiments.reporting import generate_experiment_reports
+    from spring_pc.experiments.runner import run_experiment
+
+    out_dir = Path(str(tmp_path)) / "smoke_out"
+    gen = make_generator(77)
+    raw_x = torch.rand((80, 16), generator=gen)
+    raw_y = torch.arange(80, dtype=torch.long) % 10
+    raw_tuple = (raw_x, raw_y, raw_x[:40].clone(), raw_y[:40].clone())
+
+    cfg = ExperimentConfig(
+        name="smoke_split",
+        benchmark="split_mnist",
+        num_tasks=2,
+        epochs_per_task=1,
+        batch_size=16,
+        seeds=(42,),
+        models=("A", "B", "C", "D"),  # intentionally pass B before C to test auto-ordering
+        output_dir=str(out_dir),
+        physics=PhysicsConfig(dims=(16, 12, 10), T_relax=3, eta_x=0.05, eta_w=0.002, eta_max=50.0),
+        plasticity=PlasticityConfig(Lambda_max=100.0, eta_Lambda=1.0),
+    )
+    res = run_experiment(cfg, verbose=False, raw_tensors=raw_tuple)
+    assert set(res.summary.keys()) == {
+        "Model_A_Baseline",
+        "Model_B_UniformControl",
+        "Model_C_local_curvature",
+        "Model_D_OracleEWC",
+    }
+    # Split-MNIST must log secondary Class-IL diagnostic
+    assert "Class_IL_Final_Avg_Acc" in res.summary["Model_C_local_curvature"]
+
+    artifacts = generate_experiment_reports(res, output_dir=out_dir)
+    for artifact_path in artifacts.values():
+        assert artifact_path.exists() and artifact_path.stat().st_size > 0
+
+
+# --- module: tests/test_gradient_alignment.py ---
+"""Invariant #11: Verify PC local Hebbian forces align with true Backprop gradients (>= 0.85)."""
+
+from __future__ import annotations
+
+import torch
+
+from spring_pc.core.network import SpringPCNetwork
+from spring_pc.data.seeding import make_generator, seed_everything
+from spring_pc.diagnostics.gradient_alignment import measure_pc_bp_alignment
+from spring_pc.domain.config import PhysicsConfig
+
+
+def test_pc_gradient_alignment_diagnostic() -> None:
+    """Invariant #11: PC local forces align with true BP gradients across all layers down to L0."""
+    seed_everything(42)
+    cfg = PhysicsConfig(
+        dims=(784, 256, 128, 10),
+        activation="silu",
+        T_relax=15,
+        eta_x=0.05,
+        beta_ce=1.0,
+    )
+    net = SpringPCNetwork(cfg, generator=make_generator(42))
+
+    # Zero-preserving sparse input resembling MNIST background sparsity (~80% zeros)
+    gen = make_generator(77)
+    x = torch.rand((64, 784), generator=gen) * (torch.rand((64, 784), generator=gen) > 0.8).float()
+    y = torch.randint(0, 10, (64,), generator=gen)
+
+    # Check alignment under exact default training configuration
+    report_default = measure_pc_bp_alignment(net, x, y)
+    # Also check converged equilibrium alignment (higher T_relax)
+    report_eq = measure_pc_bp_alignment(net, x, y, T_relax_override=60, eta_x_override=0.05)
+
+    for layer_rep in report_default.per_layer:
+        assert layer_rep.weight_cosine >= 0.85, (
+            f"Layer L{layer_rep.layer_idx} default PC-vs-BP weight cosine too low: "
+            f"{layer_rep.weight_cosine:.4f} (equilibrium: "
+            f"{report_eq.per_layer[layer_rep.layer_idx].weight_cosine:.4f})"
+        )
+        assert layer_rep.bias_cosine >= 0.85, (
+            f"Layer L{layer_rep.layer_idx} default PC-vs-BP bias cosine too low: "
+            f"{layer_rep.bias_cosine:.4f}"
+        )
+
+    assert report_default.min_weight_cosine >= 0.85
+    assert report_eq.min_weight_cosine >= 0.90
+
+
+# --- module: tests/test_invariants_core.py ---
+"""Milestone 2 core architectural & mathematical invariants (Invariants #1, #2, #3, #4, #12)."""
+
+from __future__ import annotations
+
+import ast
+from pathlib import Path
+
+import torch
+from torch import Tensor
+
+from spring_pc.core.activations import LinearActivation, SiLUActivation, TanhActivation
+from spring_pc.core.network import SpringPCNetwork
+from spring_pc.data.permuted_mnist import normalize_mnist_pixels
+from spring_pc.data.seeding import make_generator, seed_everything
+from spring_pc.domain.config import PhysicsConfig
+
+_SRC_ROOT = Path(__file__).resolve().parents[1] / "src" / "spring_pc"
+
+
+def _scan_forbidden_autograd_ast(directory: Path) -> list[str]:
+    """Inspect Python AST for forbidden autograd/optim constructs."""
+    violations: list[str] = []
+    for py_file in sorted(directory.rglob("*.py")):
+        source = py_file.read_text(encoding="utf-8")
+        tree = ast.parse(source, filename=str(py_file))
+
+        for node in ast.walk(tree):
+            # Forbidden attribute access: .backward, .autograd, .optim
+            if isinstance(node, ast.Attribute) and node.attr in {"backward", "autograd", "optim"}:
+                violations.append(f"{py_file.name}:{node.lineno} attribute .{node.attr}")
+
+            # Forbidden imports: torch.autograd, torch.optim
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if "autograd" in alias.name or "torch.optim" in alias.name:
+                        violations.append(f"{py_file.name}:{node.lineno} import {alias.name}")
+            if isinstance(node, ast.ImportFrom):
+                mod = node.module or ""
+                if "autograd" in mod or "torch.optim" in mod or mod == "optim":
+                    violations.append(f"{py_file.name}:{node.lineno} from {mod}")
+                for alias in node.names:
+                    if alias.name in {"autograd", "optim"}:
+                        violations.append(
+                            f"{py_file.name}:{node.lineno} from {mod} import {alias.name}"
+                        )
+
+            # Forbidden requires_grad=True or requires_grad_(True)
+            if (
+                isinstance(node, ast.keyword)
+                and node.arg == "requires_grad"
+                and isinstance(node.value, ast.Constant)
+                and node.value.value is True
+            ):
+                violations.append(f"{py_file.name}:{node.lineno} requires_grad=True")
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "requires_grad_"
+            ):
+                violations.append(f"{py_file.name}:{node.lineno} requires_grad_()")
+
+            # Forbidden string tokens check on identifiers
+            if isinstance(node, ast.Name) and node.id == "autograd":
+                violations.append(f"{py_file.name}:{node.lineno} identifier autograd")
+
+    return violations
+
+
+def test_zero_autograd_ast_and_runtime() -> None:
+    """Invariant #1: Zero autograd & torch.optim across core, plasticity, sparsity, neurogenesis."""
+    for pkg in ("core", "plasticity", "sparsity", "neurogenesis", "experiments"):
+        violations = _scan_forbidden_autograd_ast(_SRC_ROOT / pkg)
+        assert violations == [], f"AST autograd violations in {pkg}/: {violations}"
+
+    # Verify gradient_alignment oracle is NEVER imported by runtime or experiment packages
+    for pkg in ("core", "plasticity", "sparsity", "neurogenesis", "experiments"):
+        for py_file in sorted((_SRC_ROOT / pkg).rglob("*.py")):
+            src = py_file.read_text(encoding="utf-8")
+            assert "gradient_alignment" not in src, f"Forbidden oracle import in {py_file}"
+
+    seed_everything(42)
+    cfg = PhysicsConfig(dims=(32, 16, 12, 4), T_relax=10, eta_x=0.05)
+    net = SpringPCNetwork(cfg, generator=make_generator(42))
+
+    # Even if caller leaves grad mode enabled, engine runs strictly under no_grad.
+    x = torch.rand((8, 32))
+    y = torch.tensor([0, 1, 2, 3, 0, 1, 2, 3], dtype=torch.long)
+
+    logits = net.predict_logits(x)
+    assert not logits.requires_grad
+    assert logits.grad_fn is None
+
+    net.train_step(x, y, record_energy=True)
+    for layer in net.layers:
+        st = layer.state
+        for tensor in (st.W, st.W0, st.Lambda_W, st.b, st.b0, st.Lambda_b):
+            assert tensor.requires_grad is False
+            assert tensor.grad_fn is None
+
+
+def test_linear_input_and_zero_preserving_norm() -> None:
+    """Invariant #2: Input x_0 is strictly Linear and zero-preserving norm keeps 0 -> 0.0."""
+    lin = LinearActivation()
+    x = torch.tensor([[0.0, 0.25, 1.0, -3.5]])
+    assert torch.equal(lin.forward(x), x)
+    assert torch.equal(lin.deriv(x), torch.ones_like(x))
+
+    raw = torch.zeros((4, 28, 28), dtype=torch.uint8)
+    raw[:, 14, 14] = 255
+    raw[:, 10, 10] = 128
+
+    zp = normalize_mnist_pixels(raw, "zero_preserving")
+    assert zp.shape == (4, 784)
+    assert float(zp.min().item()) == 0.0
+    assert float(zp.max().item()) == 1.0
+    # Background pixels must remain exact 0.0
+    bg_mask = raw.reshape(4, 784) == 0
+    assert torch.all(zp[bg_mask] == 0.0)
+
+    # Standardize option preserved for v1.1 reproduction
+    std_norm = normalize_mnist_pixels(raw, "standardize")
+    expected_bg = -0.1307 / 0.3081
+    assert torch.allclose(std_norm[bg_mask], torch.full_like(std_norm[bg_mask], expected_bg))
+
+    cfg = PhysicsConfig(dims=(784, 32, 10))
+    net = SpringPCNetwork(cfg, generator=make_generator(7))
+    assert net.input_activation.name == "linear"
+    assert net.layers[0].activation.name == "silu"
+    assert net.layers[-1].activation.name == "linear"
+
+
+def test_silu_and_tanh_analytical_derivatives() -> None:
+    """Verify exact closed-form SiLU and Tanh derivatives match central finite differences."""
+    eps = 1e-4
+    x = torch.linspace(-5.0, 5.0, steps=101, dtype=torch.float64)
+
+    for act in (SiLUActivation(), TanhActivation()):
+        analytical = act.deriv(x)
+        numerical = (act.forward(x + eps) - act.forward(x - eps)) / (2.0 * eps)
+        max_err = float((analytical - numerical).abs().max().item())
+        assert max_err < 1e-6, f"{act.name} derivative mismatch: {max_err}"
+
+
+def test_free_energy_monotonic_decrease() -> None:
+    """Invariant #3: Unified Free Energy F decreases monotonically across T_relax with SiLU."""
+    seed_everything(42)
+    cfg = PhysicsConfig(dims=(784, 256, 128, 10), activation="silu", T_relax=15, eta_x=0.05)
+    net = SpringPCNetwork(cfg, generator=make_generator(42))
+
+    x = torch.rand((32, 784), generator=make_generator(99))
+    y = torch.randint(0, 10, (32,), generator=make_generator(100))
+
+    res = net.relaxation.relax(x, y, net.layers, net.input_activation, record_energy=True)
+    trace = res.energy_trace
+    assert len(trace) == cfg.T_relax + 1
+    assert trace[-1] < trace[0], f"Free Energy failed to decrease: {trace[0]} -> {trace[-1]}"
+    for step_idx in range(len(trace) - 1):
+        assert trace[step_idx + 1] <= trace[step_idx] + 1e-7, (
+            f"Non-monotonic Free Energy at step {step_idx}: "
+            f"{trace[step_idx]} -> {trace[step_idx + 1]}"
+        )
+
+
+def test_zero_relaxation_exact_inference() -> None:
+    """Invariant #4: Without y, forward pass yields epsilon_l == 0 and fixed logits."""
+    seed_everything(42)
+    cfg = PhysicsConfig(dims=(64, 32, 16, 10), T_relax=15, eta_x=0.05)
+    net = SpringPCNetwork(cfg, generator=make_generator(42))
+    x = torch.rand((16, 64), generator=make_generator(11))
+
+    xs, _, _, epsilons = net.relaxation.forward_init(x, net.layers, net.input_activation)
+    for eps_l in epsilons:
+        assert float(eps_l.abs().max().item()) < 1e-6
+
+    logits_direct = net.predict_logits(x)
+    res_relaxed = net.relaxation.relax(x, None, net.layers, net.input_activation)
+    assert torch.allclose(logits_direct, xs[-1], atol=0.0, rtol=0.0)
+    assert torch.allclose(logits_direct, res_relaxed.xs[-1], atol=1e-6, rtol=0.0)
+
+
+def test_strict_determinism_and_reproducibility() -> None:
+    """Invariant #12: Identical seeds produce bit-identical weights, Lambda, and predictions."""
+    cfg = PhysicsConfig(dims=(48, 24, 16, 6), T_relax=10, eta_x=0.05)
+    x_eval = torch.rand((16, 48), generator=make_generator(555))
+
+    def _run_once(seed: int) -> tuple[list[Tensor], Tensor]:
+        seed_everything(seed)
+        net = SpringPCNetwork(cfg, generator=make_generator(seed))
+        data_gen = make_generator(seed + 1)
+        for _ in range(5):
+            xb = torch.rand((16, 48), generator=data_gen)
+            yb = torch.randint(0, 6, (16,), generator=data_gen)
+            net.train_step(xb, yb)
+        weights = [layer.state.W.clone() for layer in net.layers]
+        return weights, net.predict_logits(x_eval)
+
+    w1, pred1 = _run_once(123)
+    w2, pred2 = _run_once(123)
+    for a, b in zip(w1, w2, strict=True):
+        assert torch.equal(a, b)
+    assert torch.equal(pred1, pred2)
+
+
+def test_phase2_hooks_plug_in_cleanly() -> None:
+    """Verify ActivityRegularizer and NeuronMaskHook are disabled by default and pluggable."""
+
+    class _L2ActivityReg:
+        def energy(self, x: Tensor) -> float:
+            return float(0.5 * (x * x).mean().item())
+
+        def grad(self, x: Tensor) -> Tensor:
+            return x / float(x.shape[1])
+
+    class _HalfMaskHook:
+        def apply_mask(self, layer_idx: int, x: Tensor, step: int) -> Tensor:
+            out = x.clone()
+            out[:, : out.shape[1] // 2] = 0.0
+            return out
+
+    cfg_off = PhysicsConfig(dims=(16, 8, 4), lambda_act=0.0, T_relax=5)
+    net_plain = SpringPCNetwork(cfg_off, generator=make_generator(1))
+    net_reg_disabled = SpringPCNetwork(
+        cfg_off,
+        generator=make_generator(1),
+        activity_regularizer=_L2ActivityReg(),
+    )
+    x = torch.rand((4, 16), generator=make_generator(2))
+    y = torch.tensor([0, 1, 2, 3])
+    d1 = net_plain.train_step(x, y, record_energy=True)
+    d2 = net_reg_disabled.train_step(x, y, record_energy=True)
+    assert d1.free_energy_final == d2.free_energy_final
+
+    cfg_on = PhysicsConfig(dims=(16, 8, 4), lambda_act=0.1, T_relax=5)
+    net_hooked = SpringPCNetwork(
+        cfg_on,
+        generator=make_generator(1),
+        activity_regularizer=_L2ActivityReg(),
+        neuron_mask_hook=_HalfMaskHook(),
+    )
+    res = net_hooked.relaxation.relax(x, y, net_hooked.layers, net_hooked.input_activation)
+    assert torch.all(res.xs[1][:, :4] == 0.0)
+
+
+# --- module: tests/test_invariants_phase2.py ---
+"""Phase 2 (Spring-PC v3.0) mathematical and architectural invariants (8 tests -> 31 total)."""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+from pathlib import Path
+
+import torch
+
+from spring_pc.core.energy import compute_unified_free_energy
+from spring_pc.core.network import SpringPCNetwork
+from spring_pc.data.permuted_mnist import TaskDataset
+from spring_pc.data.seeding import make_generator, resolve_device, sample_normal, seed_everything
+from spring_pc.diagnostics.gradient_alignment import measure_pc_bp_alignment
+from spring_pc.diagnostics.telemetry import get_gpu_vram_peak_mb
+from spring_pc.domain.config import (
+    ActivationType,
+    ExperimentConfig,
+    NeurogenesisConfig,
+    NeurogenesisInitMode,
+    PhysicsConfig,
+    PlasticityConfig,
+    SparsityConfig,
+    SparsityMode,
+    load_experiment_config,
+)
+from spring_pc.domain.state import MaturityGateState, NeurogenesisState, RMSState
+from spring_pc.experiments.metrics import evaluate_task_accuracy
+from spring_pc.experiments.reporting import (
+    _student_t_two_sided_p,
+    compute_paired_t_tests,
+    generate_experiment_reports,
+)
+from spring_pc.experiments.runner import run_experiment
+from spring_pc.neurogenesis.imprinting import ZeroShockImprinter
+from spring_pc.neurogenesis.rigidity import (
+    compute_conservative_rigidity,
+    resolve_active_rf_top_k,
+)
+from spring_pc.neurogenesis.trigger import TripleGuardTrigger
+from spring_pc.plasticity.importance.local_curvature import LocalCurvatureImportance
+from spring_pc.plasticity.maturity_gate import DecayingPeakMaturityGate
+from spring_pc.plasticity.policies import AdaptiveKalmanPolicy, OracleBoundaryEWCPolicy
+from spring_pc.plasticity.rms import LayerwiseRMS
+from spring_pc.plasticity.zscore import NoiseFloorZScoreBrake
+from spring_pc.sparsity.dendritic_gate import DendriticCosGate
+from spring_pc.sparsity.hspact import HSpActActivation
+from spring_pc.sparsity.sym_spact import SymSpActActivation
+
+
+def test_hspact_c1_continuity_and_exact_derivative() -> None:
+    """Phase 2 Invariant #1: H-SpAct is C^1 at u=0 and matches central finite differences."""
+    act = HSpActActivation(dim=1, kappa=2.0, theta_max=3.0, dtype=torch.float64)
+    assert act.theta.requires_grad is False
+
+    # Exact continuity at u = 0 from both sides
+    u_zero = torch.tensor([[0.0]], dtype=torch.float64)
+    u_neg = torch.tensor([[-1e-7]], dtype=torch.float64)
+    u_pos = torch.tensor([[1e-7]], dtype=torch.float64)
+    assert float(act.forward(u_zero).item()) == 0.0
+    assert float(act.deriv(u_zero).item()) == 0.0
+    assert float(act.forward(u_neg).item()) == 0.0
+    assert float(act.deriv(u_neg).item()) == 0.0
+    assert abs(float(act.forward(u_pos).item())) < 1e-12
+    assert abs(float(act.deriv(u_pos).item())) < 1e-6
+
+    # Finite-difference match over [-4, 4] excluding exact 0 (already checked above)
+    act.set_neuron_threshold(0, 0.35)
+    xs = torch.cat(
+        [
+            torch.linspace(-4.0, 0.30, 50, dtype=torch.float64),
+            torch.linspace(0.40, 4.0, 50, dtype=torch.float64),
+        ]
+    ).unsqueeze(1)
+    eps = 1e-5
+    analytical = act.deriv(xs)
+    numerical = (act.forward(xs + eps) - act.forward(xs - eps)) / (2.0 * eps)
+    max_err = float((analytical - numerical).abs().max().item())
+    assert max_err < 1e-6, f"H-SpAct derivative mismatch: {max_err}"
+
+
+def test_hspact_energy_monotonic_and_zero_relax_inference() -> None:
+    """Phase 2 Invariant #2: Monotonic Free Energy descent & exact eps=0 inference under H-SpAct."""
+    seed_everything(42)
+    physics = PhysicsConfig(dims=(64, 32, 16, 10), activation="hspact", T_relax=15, eta_x=0.05)
+    sparsity = SparsityConfig(mode="hspact", kappa=2.0, theta_max=3.0, k_active=(10, 6))
+    neuro = NeurogenesisConfig(enabled=True, alpha_init=0.50, k_wake=(4, 2))
+    net = SpringPCNetwork(
+        physics,
+        policy=AdaptiveKalmanPolicy(PlasticityConfig()),
+        sparsity=sparsity,
+        neurogenesis=neuro,
+        generator=make_generator(42),
+    )
+
+    x = torch.rand((24, 64), generator=make_generator(10))
+    y = torch.randint(0, 10, (24,), generator=make_generator(11))
+
+    # 1. Exact zero-relaxation inference (y absent -> eps == 0 identically, relaxation fixed)
+    xs, _, _, epsilons = net.relaxation.forward_init(x, net.layers, net.input_activation)
+    for eps_l in epsilons:
+        assert float(eps_l.abs().max().item()) < 1e-6
+    logits_direct = net.predict_logits(x)
+    res_no_y = net.relaxation.relax(x, None, net.layers, net.input_activation)
+    assert torch.allclose(logits_direct, xs[-1], atol=0.0, rtol=0.0)
+    assert torch.allclose(logits_direct, res_no_y.xs[-1], atol=1e-6, rtol=0.0)
+
+    # 2. Monotonic Free Energy descent during Phase A under H-SpAct + DormantPool
+    res = net.relaxation.relax(x, y, net.layers, net.input_activation, record_energy=True)
+    trace = res.energy_trace
+    assert len(trace) == physics.T_relax + 1
+    assert trace[-1] < trace[0]
+    for i in range(len(trace) - 1):
+        assert trace[i + 1] <= trace[i] + 1e-6, (
+            f"Non-monotonic F at step {i}: {trace[i]}->{trace[i+1]}"
+        )
+
+    # 3. Also verify Frozen-Mask Top-K preserves monotonic F and exact zero-relaxation inference
+    net_topk = SpringPCNetwork(
+        PhysicsConfig(dims=(64, 32, 16, 10), activation="silu", T_relax=15, eta_x=0.05),
+        sparsity=SparsityConfig(mode="frozen_topk", k_active=(10, 6)),
+        generator=make_generator(42),
+    )
+    _, _, _, eps_topk = net_topk.relaxation.forward_init(
+        x, net_topk.layers, net_topk.input_activation
+    )
+    for eps_l in eps_topk:
+        assert float(eps_l.abs().max().item()) < 1e-6
+    res_topk = net_topk.relaxation.relax(
+        x, y, net_topk.layers, net_topk.input_activation, record_energy=True
+    )
+    assert res_topk.energy_trace[-1] < res_topk.energy_trace[0]
+    for i in range(len(res_topk.energy_trace) - 1):
+        assert res_topk.energy_trace[i + 1] <= res_topk.energy_trace[i] + 1e-6
+
+
+def test_frozen_neuron_threshold_lock() -> None:
+    """Phase 2 Invariant #3: Rigid unit (R=1) locks Delta_theta==0; free unit (R=0) self-heals."""
+    act = HSpActActivation(dim=4, kappa=2.0, theta_max=3.0)
+    act.set_neuron_threshold(0, 1.5)  # consolidated silent unit
+    act.set_neuron_threshold(1, 1.5)  # free silent unit
+    act.set_neuron_threshold(2, 0.0)  # free active unit
+    act.set_neuron_threshold(3, 0.0)  # dormant unit
+
+    lambda_max = 100.0
+    lambda_w = torch.zeros((4, 8))
+    lambda_b = torch.zeros((4,))
+    lambda_b[0] = lambda_max  # neuron 0 fully consolidated -> R_0 = 1.0 -> f_0 = 0.0
+    awake_mask = torch.tensor([1.0, 1.0, 1.0, 0.0])
+
+    rigidity, flex = compute_conservative_rigidity(
+        lambda_w, lambda_b, lambda_max, awake_mask=awake_mask
+    )
+    assert math.isclose(float(rigidity[0].item()), 1.0, abs_tol=1e-7)
+    assert math.isclose(float(flex[0].item()), 0.0, abs_tol=1e-7)
+    assert math.isclose(float(rigidity[1].item()), 0.0, abs_tol=1e-7)
+    assert math.isclose(float(flex[1].item()), 1.0, abs_tol=1e-7)
+
+    # Batch where neurons 0 and 1 are silent (x < 1.5), neuron 2 always fires (x > 0)
+    x_l = torch.tensor(
+        [
+            [0.0, 0.0, 2.0, 5.0],
+            [0.5, 0.5, 1.0, 5.0],
+            [1.0, 1.0, 3.0, 5.0],
+            [0.2, 0.2, 0.8, 5.0],
+        ]
+    )
+    theta0_before = float(act.theta[0].item())
+    theta1_before = float(act.theta[1].item())
+    theta2_before = float(act.theta[2].item())
+    theta3_before = float(act.theta[3].item())
+
+    act.update_homeostasis(x_l, rigidity, k_active=1, eta_theta=0.1, awake_mask=awake_mask)
+
+    # Consolidated unit 0: exact 0.0 threshold change
+    assert float(act.theta[0].item()) == theta0_before
+    # Dormant unit 3: exact 0.0 threshold change
+    assert float(act.theta[3].item()) == theta3_before
+    # Free silent unit 1: threshold decreases (self-healing toward active regime)
+    assert float(act.theta[1].item()) < theta1_before
+    # Free overly active unit 2 (r=1.0 > rho_target=1/3): threshold increases
+    assert float(act.theta[2].item()) > theta2_before
+
+
+def test_active_subspace_normalization_invariance() -> None:
+    """Phase 2 Invariant #4: Padding with dormant units gives bit-exact RMS, e_l, G_mat, Z, curv."""
+    seed_everything(17)
+    B, d_in, d_awake, d_full, d_next = 12, 8, 6, 12, 4
+    gen = make_generator(17)
+
+    # Small awake-only tensors
+    eps_small = torch.randn((B, d_awake), generator=gen)
+    gW_small = torch.randn((d_awake, d_in), generator=gen)
+    phi_p_small = torch.rand((B, d_awake), generator=gen)
+    h_prev = torch.rand((B, d_in), generator=gen)
+    W_next_small = torch.randn((d_next, d_awake), generator=gen)
+    Lam_small = torch.rand((d_awake, d_in), generator=gen) * 40.0
+
+    # Padded tensors with 6 dormant units appended (garbage/zeros masked by m_l = 0)
+    m_l = torch.zeros((d_full,))
+    m_l[:d_awake] = 1.0
+    m_prev = torch.ones((d_in,))
+    M_W = m_l.unsqueeze(1) * m_prev.unsqueeze(0)
+
+    eps_pad = torch.zeros((B, d_full))
+    eps_pad[:, :d_awake] = eps_small
+    gW_pad = torch.zeros((d_full, d_in))
+    gW_pad[:d_awake, :] = gW_small
+    phi_p_pad = torch.zeros((B, d_full))
+    phi_p_pad[:, :d_awake] = phi_p_small
+    W_next_pad = torch.zeros((d_next, d_full))
+    W_next_pad[:, :d_awake] = W_next_small
+    Lam_pad = torch.zeros((d_full, d_in))
+    Lam_pad[:d_awake, :] = Lam_small
+
+    # 1. Error energy e_l and G_mat
+    gate = DecayingPeakMaturityGate()
+    e_small = gate.error_energy(eps_small)
+    e_pad = gate.error_energy(eps_pad, active_mask=m_l)
+    assert math.isclose(e_small, e_pad, rel_tol=1e-7, abs_tol=1e-9)
+
+    st_s, st_p = MaturityGateState(), MaturityGateState()
+    assert gate.update(st_s, eps_small) == gate.update(st_p, eps_pad, active_mask=m_l)
+    assert math.isclose(
+        gate.update(st_s, eps_small * 0.2),
+        gate.update(st_p, eps_pad * 0.2, active_mask=m_l),
+        rel_tol=1e-7,
+        abs_tol=1e-9,
+    )
+
+    # 2. Layerwise RMS
+    rms = LayerwiseRMS(eta_w=0.002, rho_v=0.99, eps_v=1e-6, eta_min=0.0002, eta_max=100.0)
+    r_s, r_p = RMSState(), RMSState()
+    eta_s = rms.step(r_s, gW_small)
+    eta_p = rms.step(r_p, gW_pad, synapse_mask=M_W)
+    assert math.isclose(eta_s, eta_p, rel_tol=1e-7, abs_tol=1e-9)
+
+    # 3. Local curvature (Eq. 9)
+    curv = LocalCurvatureImportance()
+    c_small = (W_next_small * W_next_small).sum(dim=0)
+    c_pad = (W_next_pad * W_next_pad).sum(dim=0)
+    from spring_pc.domain.state import LayerStepContext
+
+    ctx_s = LayerStepContext(
+        layer_idx=0,
+        is_output=False,
+        x_l=eps_small,
+        h_prev=h_prev,
+        epsilon_l=eps_small,
+        phi_prime_l=phi_p_small,
+        g_W=gW_small,
+        g_b=torch.zeros(d_awake),
+        delta_W=torch.zeros_like(gW_small),
+        delta_b=torch.zeros(d_awake),
+        next_col_sq_norm=c_small,
+        beta_ce=1.0,
+    )
+    ctx_p = LayerStepContext(
+        layer_idx=0,
+        is_output=False,
+        x_l=eps_pad,
+        h_prev=h_prev,
+        epsilon_l=eps_pad,
+        phi_prime_l=phi_p_pad,
+        g_W=gW_pad,
+        g_b=torch.zeros(d_full),
+        delta_W=torch.zeros_like(gW_pad),
+        delta_b=torch.zeros(d_full),
+        next_col_sq_norm=c_pad,
+        beta_ce=1.0,
+        active_mask=m_l,
+        prev_active_mask=m_prev,
+    )
+    sc_s = curv.compute(ctx_s)
+    sc_p = curv.compute(ctx_p)
+    assert torch.allclose(sc_s.S_W, sc_p.S_W[:d_awake, :], atol=1e-7, rtol=1e-6)
+    assert torch.all(sc_p.S_W[d_awake:, :] == 0.0)
+
+    # 4. Noise-Floor Z-Score & Dynamic Capacity Brake
+    brake = NoiseFloorZScoreBrake()
+    shat_s, z_s, tau_s = brake.normalize_selectivity(sc_s.S_W, Lam_small)
+    shat_p, z_p, tau_p = brake.normalize_selectivity(sc_p.S_W, Lam_pad, active_mask=M_W)
+    assert math.isclose(tau_s, tau_p, rel_tol=1e-7, abs_tol=1e-9)
+    assert torch.allclose(z_s, z_p[:d_awake, :], atol=1e-6, rtol=1e-6)
+    assert torch.allclose(shat_s, shat_p[:d_awake, :], atol=1e-6, rtol=1e-6)
+    assert torch.all(shat_p[d_awake:, :] == 0.0)
+
+
+def test_zero_shock_awakening_preserves_old_outputs() -> None:
+    """Phase 2 Invariant #5: Awakening via Local Imprinting causes exact 0.0 delta on old inputs."""
+    seed_everything(42)
+    physics = PhysicsConfig(dims=(32, 16, 12, 6), activation="hspact", T_relax=10, eta_x=0.05)
+    sparsity = SparsityConfig(mode="hspact", kappa=2.0, theta_max=3.0, k_active=(6, 4))
+    neuro = NeurogenesisConfig(enabled=True, init_mode="imprinting", alpha_init=0.50, k_wake=(4, 2))
+    net = SpringPCNetwork(
+        physics,
+        policy=AdaptiveKalmanPolicy(PlasticityConfig()),
+        sparsity=sparsity,
+        neurogenesis=neuro,
+        generator=make_generator(42),
+    )
+    assert net.dormant_pool is not None
+
+    gen = make_generator(99)
+    x_old = torch.rand((20, 32), generator=gen)
+    y_old = torch.randint(0, 6, (20,), generator=gen)
+    x_conflict = torch.rand((32, 32), generator=gen) + 0.1
+    y_conflict = torch.randint(0, 6, (32,), generator=gen)
+
+    # Measure held-out prior-task logits and Free Energy BEFORE awakening
+    logits_before = net.predict_logits(x_old).clone()
+    xs_b, _, mus_b, _ = net.relaxation.forward_init(x_old, net.layers, net.input_activation)
+    masks_b = [net.dormant_pool.get_layer_mask(i) for i in range(len(net.layers) - 1)] + [None]
+    f_before, _, _, _ = compute_unified_free_energy(
+        xs_b, mus_b, net.layers, y_old, physics.beta_ce, layer_masks=masks_b
+    )
+
+    # Awaken 4 dormant units in L0 and 2 in L1 via Zero-Shock Local Imprinting
+    rel = net.relaxation.relax(x_conflict, y_conflict, net.layers, net.input_activation)
+    imprinter = net.dormant_pool.imprinter
+    for l_idx, newborns in ((0, [8, 9, 10, 11]), (1, [6, 7])):
+        awakened, _ = imprinter.awaken_imprinted(
+            net.layers[l_idx],
+            net.layers[l_idx + 1],
+            net.hspact_activations[l_idx],
+            newborn_indices=newborns,
+            h_prev=rel.hs[l_idx],
+            epsilon_l=rel.epsilons[l_idx],
+            m_l=net.dormant_pool.get_layer_mask(l_idx),
+            m_prev=net.dormant_pool.get_prev_mask(l_idx),
+            generator=make_generator(123 + l_idx),
+        )
+        assert len(awakened) == len(newborns)
+
+    # Measure held-out prior-task logits and Free Energy IMMEDIATELY AFTER awakening
+    logits_after = net.predict_logits(x_old)
+    xs_a, _, mus_a, _ = net.relaxation.forward_init(x_old, net.layers, net.input_activation)
+    masks_a = [net.dormant_pool.get_layer_mask(i) for i in range(len(net.layers) - 1)] + [None]
+    f_after, _, _, _ = compute_unified_free_energy(
+        xs_a, mus_a, net.layers, y_old, physics.beta_ce, layer_masks=masks_a
+    )
+
+    assert torch.equal(logits_before, logits_after), (
+        f"Non-zero logit shock: max diff={(logits_after - logits_before).abs().max().item()}"
+    )
+    assert f_before == f_after, f"Non-zero Free Energy shock: {f_before} vs {f_after}"
+
+
+def test_imprinted_neuron_selectivity_and_no_stillbirth() -> None:
+    """Phase 2 Invariant #6: Newborns fire on conflict, get non-zero force, silent on ortho."""
+    seed_everything(7)
+    physics = PhysicsConfig(dims=(16, 12, 4), activation="hspact", T_relax=10, eta_x=0.05)
+    sparsity = SparsityConfig(mode="hspact", kappa=2.0, theta_max=3.0, k_active=(4,))
+    neuro = NeurogenesisConfig(
+        enabled=True, init_mode="imprinting", alpha_init=0.50, k_wake=(3,), sigma_jit=0.0
+    )
+    net = SpringPCNetwork(
+        physics,
+        policy=AdaptiveKalmanPolicy(PlasticityConfig()),
+        sparsity=sparsity,
+        neurogenesis=neuro,
+        generator=make_generator(7),
+    )
+    assert net.dormant_pool is not None
+    act0 = net.hspact_activations[0]
+    assert act0 is not None
+
+    # Construct 3 mutually orthogonal conflict patterns (high error) + 1 orthogonal old pattern
+    p1 = torch.zeros(16)
+    p1[0:4] = 1.0
+    p2 = torch.zeros(16)
+    p2[4:8] = 1.0
+    p3 = torch.zeros(16)
+    p3[8:12] = 1.0
+    p_old_ortho = torch.zeros(16)
+    p_old_ortho[12:16] = 1.0
+
+    # Batch has duplicate copies of p1 alongside p2 & p3 to test anti-cloning diversity
+    x_batch = torch.stack([p1, p1, p1, p2, p2, p3, p3, p1], dim=0)
+    y_batch = torch.tensor([0, 0, 0, 1, 1, 2, 2, 0], dtype=torch.long)
+    eps_fake = torch.ones((8, 12))
+    eps_fake[0:3] *= 3.0  # highest error on p1 clones
+
+    imprinter = ZeroShockImprinter(alpha_sel=0.50, sigma_jit=0.0, candidate_multiplier=4)
+    newborns = [6, 7, 8]
+    awakened, mean_cos = imprinter.awaken_imprinted(
+        net.layers[0],
+        net.layers[1],
+        act0,
+        newborn_indices=newborns,
+        h_prev=x_batch,
+        epsilon_l=eps_fake,
+        m_l=net.dormant_pool.get_layer_mask(0),
+        m_prev=net.dormant_pool.get_prev_mask(0),
+        generator=make_generator(1),
+    )
+    assert awakened == newborns
+    # Anti-cloning: Greedy Farthest-Point Cosine selects p1, p2, p3 -> pairwise cosine == 0.0!
+    assert abs(mean_cos) < 1e-5, f"Clone awakening detected: mean_cos={mean_cos}"
+
+    # 1. Immediate selective 1-to-1 firing across {p1, p2, p3} (order-independent under ties)
+    xs_conf, hs_conf, _, _ = net.relaxation.forward_init(
+        torch.stack([p1, p2, p3], dim=0), net.layers, net.input_activation
+    )
+    fired_matrix = hs_conf[1][:, newborns] > 0.0  # [3 patterns, 3 newborns]
+    for col_idx, ir in enumerate(newborns):
+        assert int(fired_matrix[:, col_idx].sum().item()) == 1, (
+            f"Newborn {ir} did not fire selectively on exactly one conflict pattern!"
+        )
+    for pat_idx in range(3):
+        assert int(fired_matrix[pat_idx, :].sum().item()) == 1, (
+            f"Conflict pattern p{pat_idx + 1} was not covered by exactly one newborn!"
+        )
+
+    # 2. Exact silence (0.0) on orthogonal prior-task pattern even with non-zero threshold
+    _, hs_old, _, _ = net.relaxation.forward_init(
+        p_old_ortho.unsqueeze(0), net.layers, net.input_activation
+    )
+    for ir in newborns:
+        assert float(hs_old[1][0, ir].item()) == 0.0, f"Newborn {ir} leaked on orthogonal input!"
+
+    # 3. Absence of stillbirth: single training step recruits outgoing W_{1, :, ir} != 0
+    net.train_step(x_batch, y_batch)
+    for ir in newborns:
+        out_norm = float(torch.linalg.vector_norm(net.layers[1].state.W[:, ir]).item())
+        assert out_norm > 0.0, f"Newborn {ir} suffered stillbirth (outgoing norm == 0)!"
+
+
+def test_triple_guard_no_task1_awakening_and_no_runaway() -> None:
+    """Phase 2 Invariant #7: Guard 1 (occ), Guard 2 (T_probe), and Guard 3 (T_cool) block firing."""
+    trig = TripleGuardTrigger(tau_occ=0.25, gamma_dist=1.35, lambda_s=0.002, T_probe=5, T_cool=10)
+    st = NeurogenesisState()
+
+    # Step 1 cold-start never fires
+    assert not trig.update_and_check(
+        st, e_curr=1.0, e_fast=1.0, occupancy=0.80, awake_count=64, capacity=128
+    )
+
+    # Guard 1: low occupancy (Task 1) NEVER fires even under persistent high distress
+    for _ in range(20):
+        assert not trig.update_and_check(
+            st, e_curr=2.0, e_fast=2.0, occupancy=0.10, awake_count=64, capacity=128
+        )
+
+    # Guard 2: non-consecutive distress resets counter; must reach exact T_probe=5 steps
+    st2 = NeurogenesisState()
+    trig.update_and_check(st2, e_curr=1.0, e_fast=1.0, occupancy=0.50, awake_count=64, capacity=128)
+    for _ in range(4):
+        assert not trig.update_and_check(
+            st2, e_curr=2.0, e_fast=2.0, occupancy=0.50, awake_count=64, capacity=128
+        )
+    # Interrupt distress for 1 step -> resets distress_count to 0
+    assert not trig.update_and_check(
+        st2, e_curr=0.8, e_fast=0.8, occupancy=0.50, awake_count=64, capacity=128
+    )
+    assert st2.distress_count == 0
+    # Now 4 steps still blocked, 5th step fires!
+    for _ in range(4):
+        assert not trig.update_and_check(
+            st2, e_curr=2.0, e_fast=2.0, occupancy=0.50, awake_count=64, capacity=128
+        )
+    assert trig.update_and_check(
+        st2, e_curr=2.0, e_fast=2.0, occupancy=0.50, awake_count=64, capacity=128
+    )
+
+    # Guard 3: After mark_awakened, refractory cooldown blocks strictly for T_cool=10 steps
+    trig.mark_awakened(st2)
+    assert st2.cooldown_remaining == 10
+    assert st2.distress_count == 0
+    for _ in range(10):
+        assert not trig.update_and_check(
+            st2, e_curr=3.0, e_fast=3.0, occupancy=0.80, awake_count=80, capacity=128
+        )
+    # After cooldown expires, still requires T_probe=5 fresh steps (steps 1..4 blocked, 5th fires)
+    for _ in range(4):
+        assert not trig.update_and_check(
+            st2, e_curr=3.0, e_fast=3.0, occupancy=0.80, awake_count=80, capacity=128
+        )
+    assert trig.update_and_check(
+        st2, e_curr=3.0, e_fast=3.0, occupancy=0.80, awake_count=80, capacity=128
+    )
+
+    # Capacity guard: full pool (awake_count == capacity) never fires
+    assert not trig.update_and_check(
+        st2, e_curr=3.0, e_fast=3.0, occupancy=0.90, awake_count=128, capacity=128
+    )
+
+
+def test_hspact_gradient_alignment() -> None:
+    """Phase 2 Invariant #8: Offline PC-vs-BP cosine similarity >= 0.85 on awake H-SpAct."""
+    seed_everything(42)
+    physics = PhysicsConfig(
+        dims=(784, 256, 128, 10),
+        activation="hspact",
+        T_relax=15,
+        eta_x=0.05,
+        beta_ce=1.0,
+    )
+    sparsity = SparsityConfig(mode="hspact", kappa=2.0, theta_max=3.0, k_active=(38, 20))
+    neuro = NeurogenesisConfig(enabled=True, alpha_init=0.50, k_wake=(16, 8))
+    net = SpringPCNetwork(
+        physics,
+        sparsity=sparsity,
+        neurogenesis=neuro,
+        generator=make_generator(42),
+    )
+
+    gen = make_generator(77)
+    x = torch.rand((64, 784), generator=gen) * (torch.rand((64, 784), generator=gen) > 0.8).float()
+    y = torch.randint(0, 10, (64,), generator=gen)
+
+    report = measure_pc_bp_alignment(net, x, y)
+    for layer_rep in report.per_layer:
+        assert layer_rep.weight_cosine >= 0.85, (
+            f"H-SpAct L{layer_rep.layer_idx} weight cosine too low: {layer_rep.weight_cosine:.4f}"
+        )
+        assert layer_rep.bias_cosine >= 0.85, (
+            f"H-SpAct L{layer_rep.layer_idx} bias cosine too low: {layer_rep.bias_cosine:.4f}"
+        )
+    assert report.min_weight_cosine >= 0.85
+
+
+def test_active_rf_rigidity_top_k_in_and_dormant_invariance() -> None:
+    """Fix #10: Active-RF Top-k_in Rigidity fixes sparse-input dilution and dormant invariance."""
+    assert resolve_active_rf_top_k(
+        (784, 256, 128, 10), (38, 20), l0_active_input_fraction=0.20
+    ) == (157, 38)
+
+    # Neuron 0 has 15/100 active incoming synapses fully locked at 100.0 (85% sparse zeros)
+    lam_w = torch.zeros((4, 100))
+    lam_w[0, :15] = 100.0
+    lam_w[1, :15] = 50.0
+    lam_b = torch.zeros((4,))
+
+    rig_full, _ = compute_conservative_rigidity(lam_w, lam_b, 100.0)
+    assert rig_full[0].item() < 0.45  # Full-row RMS dilutes to sqrt(0.15) ~= 0.387
+
+    rig_rf, flex_rf = compute_conservative_rigidity(lam_w, lam_b, 100.0, top_k_in=15)
+    assert abs(float(rig_rf[0].item()) - 1.0) < 1e-6
+    assert abs(float(flex_rf[0].item()) - 0.0) < 1e-6
+    assert abs(float(rig_rf[1].item()) - 0.5) < 1e-6
+    assert abs(float(rig_rf[2].item()) - 0.0) < 1e-6
+
+    # Verify locked neuron threshold stays strictly frozen (Delta_theta == 0.0)
+    act = HSpActActivation(dim=4, kappa=2.0, theta_max=3.0, init_theta=0.4)
+    x_high = torch.full((32, 4), 2.0)
+    act.update_homeostasis(x_high, rig_rf, k_active=1, eta_theta=0.05)
+    assert abs(float(act.theta[0].item()) - 0.4) < 1e-7
+    assert float(act.theta[2].item()) > 0.4
+
+    # Verify bit-exact invariance when padding with dormant incoming & current units
+    lam_w_pad = torch.zeros((8, 150))
+    lam_w_pad[:4, :100] = lam_w
+    lam_b_pad = torch.zeros((8,))
+    m_curr = torch.tensor([1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0])
+    m_prev = torch.zeros((150,))
+    m_prev[:100] = 1.0
+    rig_pad, flex_pad = compute_conservative_rigidity(
+        lam_w_pad,
+        lam_b_pad,
+        100.0,
+        awake_mask=m_curr,
+        prev_awake_mask=m_prev,
+        top_k_in=15,
+    )
+    assert float((rig_pad[:4] - rig_rf).abs().max().item()) == 0.0
+    assert float((flex_pad[:4] - flex_rf).abs().max().item()) == 0.0
+    assert float(rig_pad[4:].abs().max().item()) == 0.0
+
+
+def test_cortical_kwta_energy_monotonic_zero_relax_and_alignment() -> None:
+    """Patch C invariant: monotonic F, exact zero-relax inference, exact k-sparsity & alignment."""
+    seed_everything(42)
+    physics = PhysicsConfig(
+        dims=(64, 32, 16, 10),
+        activation="hspact",
+        T_relax=15,
+        eta_x=0.05,
+        beta_ce=1.0,
+    )
+    sparsity = SparsityConfig(
+        mode="cortical_kwta",
+        kappa=2.0,
+        theta_max=3.0,
+        theta_min=0.0,
+        init_theta=0.0,
+        k_active=(10, 6),
+        eta_theta=0.0,
+        rigidity_active_rf=True,
+    )
+    neuro = NeurogenesisConfig(enabled=True, alpha_init=0.50, k_wake=(4, 2))
+    net = SpringPCNetwork(
+        physics,
+        sparsity=sparsity,
+        neurogenesis=neuro,
+        generator=make_generator(42),
+    )
+
+    gen = make_generator(19)
+    x = torch.rand((32, 64), generator=gen)
+    y = torch.randint(0, 10, (32,), generator=gen)
+
+    # 1. Exact zero-relaxation single-pass inference & strict <= (10, 6) sparsity (no dead units)
+    _, hs, _, epsilons = net.relaxation.forward_init(x, net.layers, net.input_activation)
+    for eps_l in epsilons:
+        assert float(eps_l.abs().max().item()) < 1e-6
+    c0 = (hs[1] > 0.0).float().sum(dim=1)
+    c1 = (hs[2] > 0.0).float().sum(dim=1)
+    assert float(c0.max().item()) <= 10.0 and float(c0.min().item()) > 0.0
+    assert float(c1.max().item()) <= 6.0 and float(c1.min().item()) > 0.0
+    # When lateral tau_{k+1} >= 0, active count equals k_active strictly
+    act0 = net.hspact_activations[0]
+    assert act0 is not None and act0.last_batch_tau is not None
+    pos_tau_mask = act0.last_batch_tau > 0.0
+    if bool(pos_tau_mask.any().item()):
+        assert float((c0[pos_tau_mask] - 10.0).abs().max().item()) == 0.0
+
+    # 2. Strictly monotonic Free Energy decrease
+    res = net.relaxation.relax(x, y, net.layers, net.input_activation, record_energy=True)
+    trace = res.energy_trace
+    assert trace[-1] < trace[0]
+    for i in range(len(trace) - 1):
+        assert trace[i + 1] <= trace[i] + 1e-6
+
+    # 3. Offline PC-vs-BP gradient alignment >= 0.85 across awake parameters
+    report = measure_pc_bp_alignment(net, x, y)
+    assert report.min_weight_cosine >= 0.85
+
+
+def test_cortical_kwta_zero_shock_and_newborn_anti_suffocation() -> None:
+    """Patch C invariant: exact 0.0 Zero-Shock awakening + anti-suffocation guard above tau."""
+    seed_everything(42)
+    physics = PhysicsConfig(
+        dims=(32, 24, 16, 6),
+        activation="hspact",
+        T_relax=15,
+        eta_x=0.05,
+        beta_ce=1.0,
+    )
+    sparsity = SparsityConfig(
+        mode="cortical_kwta",
+        kappa=2.0,
+        theta_max=3.0,
+        theta_min=0.0,
+        k_active=(6, 4),
+        eta_theta=0.0,
+        rigidity_active_rf=True,
+    )
+    neuro = NeurogenesisConfig(enabled=True, init_mode="imprinting", alpha_init=0.50, k_wake=(4, 2))
+    net = SpringPCNetwork(
+        physics,
+        sparsity=sparsity,
+        neurogenesis=neuro,
+        generator=make_generator(42),
+    )
+    assert net.dormant_pool is not None
+    act0 = net.hspact_activations[0]
+    assert act0 is not None
+
+    gen = make_generator(55)
+    x_old = torch.rand((24, 32), generator=gen)
+    y_old = torch.randint(0, 6, (24,), generator=gen)
+
+    # Snapshot prior-task logits & Free Energy before awakening
+    logits_before = net.predict_logits(x_old).clone()
+    xs_b, _, mus_b, _ = net.relaxation.forward_init(x_old, net.layers, net.input_activation)
+    masks_b = [net.dormant_pool.get_layer_mask(0), net.dormant_pool.get_layer_mask(1), None]
+    f_before, _, _, _ = compute_unified_free_energy(
+        xs_b, mus_b, net.layers, y_old, physics.beta_ce, layer_masks=masks_b
+    )
+
+    # Conflict batch with artificially high lateral floor tau = 5.0 (well above r_bar * ||h||)
+    x_new = torch.rand((16, 32), generator=gen)
+    eps0 = torch.full((16, 24), 2.0) * net.dormant_pool.get_layer_mask(0).unsqueeze(0)
+    high_tau = torch.full((16,), 5.0)
+    m0 = net.dormant_pool.get_layer_mask(0)
+    m_in = net.dormant_pool.get_prev_mask(0)
+    newborns = [12, 13, 14, 15]
+
+    imprinter = ZeroShockImprinter(alpha_sel=0.50, sigma_jit=0.05)
+    awakened, _ = imprinter.awaken_imprinted(
+        net.layers[0],
+        net.layers[1],
+        act0,
+        newborn_indices=newborns,
+        h_prev=x_new,
+        epsilon_l=eps0,
+        m_l=m0,
+        m_prev=m_in,
+        lateral_tau=high_tau,
+        generator=make_generator(7),
+    )
+    assert awakened == newborns
+
+    # 1. Exact 0.0 Zero-Shock on prior-task batch (zero-outgoing newborns excluded from tau!)
+    logits_aft

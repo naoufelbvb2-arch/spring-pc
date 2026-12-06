@@ -1,0 +1,53 @@
+"""Unified Vision & Language benchmark dataset loaders."""
+
+from spring_pc.data.text_tasks import (
+    DOMAIN_NAMES,
+    DOMAIN_PROMPTS,
+    TINY_SHAKESPEARE_URL,
+    ContinualDomainCorpus,
+    TokenStreamDataset,
+    ensure_continual_4dom_files,
+    ensure_tiny_shakespeare,
+    load_char_dataset,
+    load_continual_4dom_corpus,
+    sanitize_printable_ascii,
+)
+from spring_pc.data.vision_tasks import (
+    MNIST_NUM_CLASSES,
+    MNIST_NUM_PIXELS,
+    SPLIT_CLASS_PAIRS,
+    TaskDataset,
+    build_permuted_mnist_tasks,
+    build_split_fashion_mnist_tasks,
+    build_split_mnist_tasks,
+    build_vision_benchmark_tasks,
+    iter_batches,
+    load_raw_fashion_mnist_tensors,
+    load_raw_mnist_tensors,
+    normalize_pixels,
+)
+
+__all__ = [
+    "DOMAIN_NAMES",
+    "DOMAIN_PROMPTS",
+    "MNIST_NUM_CLASSES",
+    "MNIST_NUM_PIXELS",
+    "SPLIT_CLASS_PAIRS",
+    "TINY_SHAKESPEARE_URL",
+    "ContinualDomainCorpus",
+    "TaskDataset",
+    "TokenStreamDataset",
+    "build_permuted_mnist_tasks",
+    "build_split_fashion_mnist_tasks",
+    "build_split_mnist_tasks",
+    "build_vision_benchmark_tasks",
+    "ensure_continual_4dom_files",
+    "ensure_tiny_shakespeare",
+    "iter_batches",
+    "load_char_dataset",
+    "load_continual_4dom_corpus",
+    "load_raw_fashion_mnist_tensors",
+    "load_raw_mnist_tensors",
+    "normalize_pixels",
+    "sanitize_printable_ascii",
+]

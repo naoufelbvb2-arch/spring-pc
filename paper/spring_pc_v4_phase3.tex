@@ -1,0 +1,644 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={Spring-PC v4.0 (Phase 3): Task-Boundary-Free Continual Language Modeling via 5-Byte Compressed Gauss-Seidel Incremental Predictive Coding and Causal-Context Dendritic Neurogenesis},
+    pdfauthor={[Author Name]}
+}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\inner}[2]{\left\langle #1, #2 \right\rangle}
+
+\title{\textbf{Spring-PC v4.0 (Phase~3): Task-Boundary-Free Continual Language Modeling via 5-Byte Compressed Gauss--Seidel Incremental Predictive Coding and Causal-Context Dendritic Neurogenesis}}
+\author{[Author Name] \\
+\small Phase~3 Technical Paper, Calibration Audit \& Multi-Seed Empirical Report (\texttt{v4.0})}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Across Phase~1 (\textbf{Spring-PC v2.0}) and Phase~2 (\textbf{Spring-PC v3.0}), we showed that Tri-State Bayesian Elastic Predictive Coding coupled to Dendritic Cosine-Prototype Context Gating and Zero-Shock Local Neurogenesis eliminates global backpropagation, mechanical anchor drift, and dense forward interference on continual visual MLP benchmarks. Translating strictly local, task-boundary-free continual learning from static images to autoregressive language modeling, however, introduces four compounding barriers: (i)~differentiating causal self-attention and normalization across depth without \texttt{autograd}, (ii)~collapsing relaxation cost from $T_{\mathrm{relax}}=15$ to $T_{\mathrm{relax}} \le 2$ sweeps per sequence without stalling lower blocks, (iii)~reducing resident tri-state memory below standard 12-byte/parameter \texttt{Backprop+AdamW}, and (iv)~routing sequential domains that share $100\%$ of their single-character ASCII vocabulary. We present \textbf{Spring-PC v4.0 (Phase~3)}, a strictly zero-\texttt{autograd}, zero-momentum, task-boundary-free continual Causal Transformer grounded in a single Free Energy functional. Spring-PC v4.0 integrates five verified mechanisms: (1)~an analytical Causal Transformer with frozen QR-orthonormal stationary embeddings ($\cos=1.0000$), analytical \texttt{RMSNorm}, and per-head \texttt{QK-Norm}; (2)~a \textbf{Gauss--Seidel Top-Down Incremental Predictive Coding (\texttt{iPC})} engine ($T_{\mathrm{relax}}=2$) with bounded local node-step damping and incremental error tracking eliminating \texttt{float32} subtraction cancellation; (3)~asymmetric \textbf{$5.0\;\mathrm{B/param}$ Tri-State Compression} (\texttt{fp16} $W, W_0$ with unbiased IEEE-754 stochastic rounding + log-quantized \texttt{uint8} $\Lambda$ with \textbf{Monotonic Unbiased Stochastic Rounding}, exact $2.40\times$ smaller than \texttt{Backprop+AdamW} and exact $0.000000$ ceiling drift); (4)~a strictly local \textbf{Scalar Neuromodulatory Maturity Gate} (\texttt{Global CE} $G^{\mathrm{mat}}$) paired with depth-invariant positive-support Z-scoring; and (5)~stationary zero-mean \textbf{\texttt{bilinear\_bigram} Causal Context Signatures} (exact $0.000000$ future leakage) driving both \textbf{\texttt{Dendritic-FFN}} ($64 \to 256$ units/block) and \textbf{\texttt{DendriticReadoutBias}} ($4 \to 16$ slots, $+0.56\%$ parameters) with exact $0.000000$ Zero-Shock and locked key/threshold drift. Verified by \textbf{67/67} automated mathematical, CUDA, and AST zero-\texttt{autograd} invariants (\texttt{allow\_tf32=False}), Spring-PC v4.0 achieves \textbf{$2.837$ Val BPC ($7.15$ PPL)} on single-domain TinyShakespeare at $5.0\;\mathrm{B/p}$---outperforming full \texttt{fp32} \texttt{iPC} ($2.943$) and landing within $+0.186$ BPC of \texttt{Backprop+AdamW} ($2.651$). On the flagship frozen 3-seed \textbf{4-Domain Continual Language Benchmark} (\texttt{Shakespeare} $\to$ \texttt{Python} $\to$ \texttt{WikiProse} $\to$ \texttt{StructuredJSON}, \texttt{seeds=[42, 123, 456]}, $6{,}000$ steps/seed), task-boundary-free \texttt{P3\_Spring\_iPC\_DendriticFFN} achieves \textbf{$3.777 \pm 0.083$ Final Avg BPC ($17.25 \pm 1.14$ PPL)} and sub-1-bit forgetting (\textbf{$+0.681 \pm 0.127\;\Delta\mathrm{BPC}$}): crushing \texttt{Backprop+AdamW} by $-3.377$ BPC ($31.1\times$ lower PPL, $p=0.0002$), \texttt{Pure iPC} by $-3.935$ BPC ($52.9\times$ lower PPL, $p=0.0008$), and \texttt{Spring-iPC Dense} by $-0.662$ BPC ($p=0.0212$), while statistically matching privileged \textbf{Oracle-Boundary EWC} ($p=0.4569$) with \textbf{$-0.857$ BPC stronger D4 plasticity}, \textbf{$5.8\times$ higher remaining flexible capacity} ($29.9 \pm 3.3\%$ vs.\ $5.2 \pm 1.1\%$, $p=0.0095$), \textbf{$-23.5\%$ lower peak GPU VRAM} ($106.9$ vs.\ $139.6$ MB), \textbf{$728/728$ ($100.0\%$)} autonomous neurogenesis survival, and exact \textbf{$0.000000$} locked key, threshold, and ceiling anchor drift across all 15 runs.
+\end{abstract}
+
+% ==============================================================================
+\section{Introduction and Unified Spring-PC Trilogy Synthesis}
+\label{sec:intro}
+
+\subsection{Completing the Spring-PC Roadmap (\texttt{v1.1} $\to$ \texttt{v2.0} $\to$ \texttt{v3.0} $\to$ \texttt{v4.0})}
+Modern foundation models depend simultaneously on two biologically and architecturally restrictive mechanisms: \emph{global backpropagation} through stored activation graphs and \emph{single-scalar weight optimization} (\texttt{AdamW}, $12\;\mathrm{B/param}$ in \texttt{fp32}) that catastrophically overwrites prior knowledge under non-stationary data streams~\cite{kirkpatrick2017ewc,zenke2017si,aljundi2018mas}. Building on biological Predictive Coding~\cite{rao1999predictive} and active dendritic gating~\cite{masse2018xdq,iyer2022dendrites}, the Spring-PC research program attacks both bottlenecks systematically inside a single Free Energy functional executed strictly under \texttt{torch.no\_grad()} with zero \texttt{autograd}, zero \texttt{torch.optim}, and zero task-boundary labels. Table~\ref{tab:trilogy} synthesizes the complete verified empirical arc from prototype \texttt{v1.1} through Phase~3 (\textbf{Spring-PC v4.0}).
+
+\begin{table}[htbp]
+\centering
+\caption{Executive Trilogy Progression Table uniting all verified Spring-PC milestones from \texttt{v1.1} through Phase~3 (\texttt{v4.0}). All reported numbers are read directly from saved multi-seed/verified benchmark artifacts.}
+\label{tab:trilogy}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{p{2.5cm}p{4.3cm}p{5.5cm}p{3.4cm}}
+\toprule
+\textbf{Version / Phase} & \textbf{Core Architectural Advance} & \textbf{Verified Headline Result} & \textbf{Invariants \& Drift} \\
+\midrule
+Prototype \texttt{v1.1} & Hookean tri-state springs $(W, W_0, \Lambda)$ + binary participation & 5-Task Permuted MNIST: $85.85\%$ vs.\ $55.99\%$ uniform ($+29.86\%$), but lagged Pure PC ($86.70\%$) with $-1.08\%$ T1 plasticity tax. & Anchor drift $\le 7.2 \times 10^{-9}$; single seed. \\
+\midrule
+\textbf{Phase~1 (\texttt{v2.0})} & Residual Semi-Implicit step, Ceiling-Clamped Kalman fusion, $G^{\mathrm{mat}}$, 2-layer Gauss--Newton \texttt{local\_curvature}, Capacity Brake, \texttt{SiLU} + Layerwise RMS & 3-seed Split-5: $\mathbf{96.84 \pm 1.35\%}$ (matches Oracle-EWC $96.10\%$); Permuted-10: $\mathbf{65.33 \pm 4.53\%}$ ($2.0\times$ Pure PC $32.70\%$, $p<0.02$); zero T1 tax; $35.3\%$ \texttt{L2} flex. & \textbf{23/23} invariants; exact $0.000000$ ceiling drift. \\
+\midrule
+\textbf{Phase~2 (\texttt{v3.0})} & \texttt{DendriticCosGate}, Early-Commit lock, Active-RF Top-$k_{\mathrm{in}}$, Active-Dendritic RMS, Coverage Blackout Cascade, Zero-Shock Imprinting & 3-seed Permuted-10: $\mathbf{85.42 \pm 3.49\%}$ ($+20.08\%$ vs.\ Dense $p=0.0331$; $+14.62\%$ vs.\ Oracle-EWC $p=0.0077$); $18.0$ waves, $972/972$ ($100\%$) survival, $70.1\%$ \texttt{L2} flex. & \textbf{47/47} invariants; exact $0.000000$ key \& ceiling drift. \\
+\midrule
+\textbf{Phase~2.2 (Diagnostic)} & Commit-only adaptive $\tau_{d,i}^{\mathrm{adapt}}$ (\texttt{\#20A}) + Stationary-Coordinate Prerequisite (\texttt{\#20B}) & Frozen-trunk proxy ($\cos=1.0000$) restores T1 to $\mathbf{98.35\%}/\mathbf{97.35\%}$ ($+43\text{--}66\%$ over plastic \texttt{L0}) and achieves $\mathbf{33.52\%}$ Fashion Class-IL ($+9.31\%$ vs.\ Oracle-EWC). & \textbf{49/49} invariants; exact $0.000000$ key, $\tau_d$, \& ceiling drift. \\
+\midrule
+\rowcolor{green!8} \textbf{Phase~3 (\texttt{v4.0})} & Analytical Causal Transformer + \texttt{QK-Norm}, $T=2$ Gauss--Seidel \texttt{iPC}, $5.0\;\mathrm{B/p}$ \texttt{fp16+Log-uint8} Monotonic SR, Global CE $G^{\mathrm{mat}}$, \texttt{bilinear\_bigram} \texttt{Dendritic-FFN} \& \texttt{DendriticReadoutBias} & M2.1 TinyShakespeare: $\mathbf{2.837}$ Val BPC ($7.15$ PPL) at $5.0\;\mathrm{B/p}$ (beats \texttt{fp32} $2.943$). M3b 3-seed 4-Domain LM: $\mathbf{3.777 \pm 0.083}$ BPC ($+0.681\;\Delta\mathrm{BPC}$, $31.1\times$ lower PPL vs.\ AdamW $p=0.0002$, $-0.662$ vs.\ Dense $p=0.0212$, matches Oracle-EWC $p=0.4569$ with $5.8\times$ flex $p=0.0095$, $-23.5\%$ VRAM, $728/728$ survival). & \textbf{67/67} invariants; exact $0.000000$ causal leak, Zero-Shock, key, $\tau_d$, \& ceiling drift. \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Four Phase~3 Bottlenecks Resolved by Spring-PC v4.0}
+Extending Spring-PC from visual MLPs ($784 \to 256 \to 128 \to 10$) to sequential autoregressive language modeling exposes four structural challenges that cannot be solved by naive porting:
+\begin{enumerate}
+    \item \textbf{Analytical Causal Self-Attention and Depth Stability Without \texttt{autograd}:} Standard Predictive Coding Transformers rely on PyTorch \texttt{autograd} inside local energy minimization loops~\cite{pinchetti2022predictive,salvatori2024pc}. Eliminating \texttt{autograd} completely requires closed-form analytical Jacobians for \texttt{RMSNorm}~\cite{zhang2019rmsnorm}, causal scaled dot-product multi-head attention, and \texttt{SiLU} residual blocks---while preventing mid-training attention logit Jacobian blowup via per-head \texttt{QK-Norm}~\cite{henry2020qknorm,dehghani2023vit22b}.
+    \item \textbf{Collapsing Relaxation Depth ($T_{\mathrm{relax}}: 15 \to 2$) via Gauss--Seidel \texttt{iPC}:} Classical PC networks iterate $T_{\mathrm{relax}}=15\text{--}50$ synchronous Jacobi sweeps per batch~\cite{whittington2017approximation,millidge2022predictive}. On sequential models, synchronous Jacobi at $T=1$ traps all error at the top sub-block (exact zero gradient on lower blocks; Failure Mode~\#21), whereas top-down Gauss--Seidel Incremental Predictive Coding (\texttt{iPC})~\cite{song2024inferring} with incremental error tracking and bounded local damping achieves exact step-0 gradient alignment and stable monotonic Free Energy descent at $T_{\mathrm{relax}} = 2$.
+    \item \textbf{Breaking the $12.0\;\mathrm{B/param}$ Tri-State Memory Wall:} Storing $(W, W_0, \Lambda)$ in \texttt{float32} requires $12.0\;\mathrm{B/param}$---equal to \texttt{Backprop+AdamW} ($W, m, v$). Spring-PC v4.0 compresses resident state to exact \textbf{$5.0\;\mathrm{B/param}$} (\texttt{fp16} $W, W_0$ with IEEE-754 stochastic rounding~\cite{gupta2015deep} + log-quantized \texttt{uint8} $\Lambda$ with Monotonic Unbiased Stochastic Rounding), yielding a $2.40\times$ footprint reduction while preserving exact $0.000000$ ceiling drift and beating \texttt{fp32} validation BPC on TinyShakespeare.
+    \item \textbf{Routing Overlapping Character Streams Without Plastic Drift:} Unlike Permuted MNIST ($\cos \approx 0$ in pixel space), Shakespeare, Python code, Wikipedia prose, and JSON share the exact same $V=97$ printable ASCII alphabet---single-character distributions overlap heavily, and Phase~2.2 proved that dendritic keys downstream of plastic layers self-amputate (Failure Mode~\#20B). Spring-PC v4.0 resolves both constraints simultaneously using frozen QR-orthonormal embeddings ($\cos=1.0000$) fed into a zero-parameter, strictly causal \textbf{\texttt{bilinear\_bigram}} EMA context signature that strips unigram common-mode bias and routes both \texttt{Dendritic-FFN} and \texttt{DendriticReadoutBias} with exact $0.000000$ future leakage.
+\end{enumerate}
+
+% ==============================================================================
+\section{Mathematical Formulation of Spring-PC v4.0}
+\label{sec:formulation}
+
+Every component of Spring-PC v4.0 executes strictly under \texttt{torch.no\_grad()} with \texttt{requires\_grad=False} on all tensors across \texttt{src/spring\_pc/seq/} and \texttt{src/spring\_pc/compression/}. For a causal sequence batch of token IDs $w \in \{0,\dots,V-1\}^{B \times S}$ and next-token targets $y \in \{0,\dots,V-1\}^{B \times S}$, our default Phase~3 architecture stacks $N_{\mathrm{blk}}=2$ Transformer blocks ($K = 2 N_{\mathrm{blk}} = 4$ residual sub-blocks: \texttt{Block1\_Attn}, \texttt{Block1\_FFN}, \texttt{Block2\_Attn}, \texttt{Block2\_FFN}) of width $d_{\mathrm{model}}=128$, $n_{\mathrm{heads}}=4$ ($d_h=32$), $d_{\mathrm{ffn}}=256$, sequence length $S=64$, and a causal \texttt{LM\_Head}.
+
+\subsection{Analytical Zero-\texttt{autograd} Causal Transformer with Stationary Embeddings}
+\label{sec:arch}
+
+\paragraph{Stationary Token and Positional Frame (Phase~2.2 Prerequisite).}
+To guarantee an exact stationary coordinate frame ($\cos = 1.0000$ across arbitrary domain horizons), token embeddings $E_{\mathrm{tok}} \in \R^{V \times d_{\mathrm{model}}}$ are constructed once via reduced QR factorization of a deterministic Gaussian matrix (scaled to unit per-dimension RMS, $\norm{E_{\mathrm{tok}}[v]}_2 = \sqrt{d_{\mathrm{model}}}$ when $V \le d_{\mathrm{model}}$) and held strictly frozen alongside scaled sinusoidal positional encodings $0.5\,E_{\mathrm{pos}} \in \R^{S \times d_{\mathrm{model}}}$:
+\begin{equation}
+    x_{0,b,t} = E_{\mathrm{tok}}[w_{b,t}] + 0.5\,E_{\mathrm{pos}}[t], \qquad b \in \{1,\dots,B\},\; t \in \{0,\dots,S-1\}.
+    \label{eq:stat_emb}
+\end{equation}
+
+\paragraph{Analytical \texttt{RMSNorm} and Per-Head \texttt{QK-Norm}.}
+For any vector $u \in \R^{d}$ with scale parameter $g \in \R^{d}$ (or unit scale $g=\mathbf{1}$ for parameter-free \texttt{QK-Norm}), define $r(u) = \bigl(\frac{1}{d}\sum_{j=1}^{d} u_j^2 + \varepsilon_{\mathrm{rms}}\bigr)^{-1/2}$ ($\varepsilon_{\mathrm{rms}}=10^{-5}$), $\hat{u} = r(u)\,u$, and $y = g \odot \hat{u}$. Given upstream local error $\delta_y \in \R^{d}$, the exact analytical pullbacks require zero \texttt{autograd}:
+\begin{equation}
+    \delta_g = \sum_{b,t} \delta_{y,b,t} \odot \hat{u}_{b,t}, \qquad
+    \delta_u = r(u)\left(\delta_y \odot g - \frac{\inner{\delta_y \odot g}{\hat{u}}}{d}\,\hat{u}\right).
+    \label{eq:rmsnorm_pullback}
+\end{equation}
+
+\paragraph{Causal Multi-Head Self-Attention with \texttt{QK-Norm}.}
+For sub-block $k \in \{1, 3\}$ taking input state $x_{k-1} \in \R^{B \times S \times d_{\mathrm{model}}}$, pre-normalized activations $u = \mathrm{RMSNorm}(x_{k-1}; g_k)$ project to $Q = u W_Q^\top$, $K = u W_K^\top$, $V = u W_V^\top$ reshaped into $n_{\mathrm{heads}}$ heads of size $d_h$. Applying per-head parameter-free \texttt{RMSNorm} yields bounded queries and keys $\tilde{Q} = \mathrm{RMSNorm}_{d_h}(Q)$ and $\tilde{K} = \mathrm{RMSNorm}_{d_h}(K)$~\cite{henry2020qknorm,dehghani2023vit22b}, preventing mid-training softmax Jacobian blowup (Failure Mode~\#22):
+\begin{equation}
+    A_{h,t,s} = \mathrm{softmax}_{s \le t}\!\left(\frac{\inner{\tilde{Q}_{h,t}}{\tilde{K}_{h,s}}}{\sqrt{d_h}}\right), \qquad
+    O_{h,t} = \sum_{s \le t} A_{h,t,s}\,V_{h,s}, \qquad
+    \mu_k = x_{k-1} + O W_O^\top,
+    \label{eq:causal_mha}
+\end{equation}
+with strict upper-triangular mask $A_{h,t,s} = 0$ for $s > t$. Given local prediction error $\epsilon_k = x_k - \mu_k$, the closed-form local Jacobian-transpose pullback $\delta_{x_{k-1}} = \epsilon_k + (\partial \Delta\mu_k / \partial x_{k-1})^\top \epsilon_k$ computes exact softmax-score pullbacks $\delta_{S_{h,t,s}} = A_{h,t,s}\bigl(\delta_{A_{h,t,s}} - \sum_{s' \le t} A_{h,t,s'}\delta_{A_{h,t,s'}}\bigr)$ (strictly zero for $s > t$), passes through Eq.~\eqref{eq:rmsnorm_pullback} for $\tilde{Q}, \tilde{K}$ and input \texttt{RMSNorm}, and yields exact local Hebbian parameter forces $g_{W_Q}, g_{W_K}, g_{W_V}, g_{W_O}, g_{g_k}$ normalized by $\frac{1}{BS}$.
+
+\paragraph{Residual \texttt{SiLU} FFN and Causal \texttt{LM\_Head}.}
+For FFN sub-block $k \in \{2, 4\}$ with frozen per-batch dendritic gate $d_k \in [0, 1]^{B \times S \times d_{\mathrm{ffn}}}$ (identically $\mathbf{1}$ for dense variants):
+\begin{equation}
+    u = \mathrm{RMSNorm}(x_{k-1}; g_k), \quad
+    a = u W_{\mathrm{up}}^\top + b_{\mathrm{up}}, \quad
+    h = d_k \odot \mathrm{SiLU}(a), \quad
+    \mu_k = x_{k-1} + h W_{\mathrm{down}}^\top + b_{\mathrm{down}}.
+    \label{eq:res_ffn}
+\end{equation}
+The causal readout head maps $x_K$ through \texttt{RMSNorm} and optional dendritic readout bias $b^{\mathrm{read}} \in \R^{B \times S \times V}$ (Section~\ref{sec:dend_seq}) to next-token logits $z = \mathrm{RMSNorm}(x_K; g_{\mathrm{lm}}) W_{\mathrm{lm}}^\top + b_{\mathrm{lm}} + b^{\mathrm{read}}$, with local cross-entropy output error $\epsilon_{\mathrm{out}} = \beta_{\mathrm{CE}}\bigl(y_{\mathrm{onehot}} - \mathrm{softmax}(z)\bigr)$ ($\beta_{\mathrm{CE}}=1.0$).
+
+\subsection{Gauss--Seidel Top-Down Incremental Predictive Coding (\texttt{iPC}, $T = 2$)}
+\label{sec:ipc}
+
+Spring-PC v4.0 minimizes the unified per-token sequential Free Energy functional:
+\begin{equation}
+    F\bigl(\{x_k\}_{k=1}^{K}; \Theta\bigr)
+    = \beta_{\mathrm{CE}}\,\mathrm{CE}\bigl(z(x_K), y\bigr)
+    + \frac{1}{2BS}\sum_{k=1}^{K} \norm{x_k - \mu_k(x_{k-1})}_F^2
+    + \sum_{\theta \in \Theta} \frac{1}{2}\inner{\Lambda_\theta}{(\theta - \theta_0)^{\odot 2}}.
+    \label{eq:seq_free_energy}
+\end{equation}
+At $\tau = 0$, an exact single-pass forward initialization sets $x_k^{(0)} = \mu_k(x_{k-1}^{(0)})$ for $k=1,\dots,K$, so every internal error starts at $\epsilon_k^{(0)} = \mathbf{0}$ and inference with $T_{\mathrm{relax}}=0$ is bit-exact.
+
+\paragraph{Why Synchronous Jacobi Fails at $T=1$.}
+Under synchronous Jacobi updates, every node $x_k$ reads $\epsilon_{k+1}^{(0)} = \mathbf{0}$ simultaneously on sweep $\tau=1$; only $x_K$ receives $\epsilon_{\mathrm{out}} \neq \mathbf{0}$, leaving all blocks $k < K$ with identically zero gradient until sweep $K$.
+
+\paragraph{Strict Top-Down Gauss--Seidel Sweep with Bounded Damping and Incremental Error Tracking.}
+For each sweep $\tau = 1, \dots, T_{\mathrm{relax}}$ ($T_{\mathrm{relax}} = 2$), nodes relax strictly top-down from $k = K$ down to $k = 1$:
+\begin{align}
+    \delta_{x_k} &= \begin{cases}
+        \bigl(\partial z / \partial x_K\bigr)^\top \epsilon_{\mathrm{out}} & \text{if } k = K, \\
+        \bigl(\partial \mu_{k+1} / \partial x_k\bigr)^\top \epsilon_{k+1} & \text{if } k < K,
+    \end{cases} \label{eq:ipc_pull} \\
+    \eta_{x,k} &= \frac{\eta_x}{1 + \sqrt{\frac{1}{BS d_{\mathrm{model}}}\norm{\delta_{x_k}}_F^2}}, \label{eq:ipc_damp} \\
+    \Delta x_k &= \eta_{x,k}\bigl(\delta_{x_k} - \epsilon_k\bigr), \qquad
+    x_k \leftarrow x_k + \Delta x_k, \qquad
+    \epsilon_k \leftarrow \epsilon_k + \Delta x_k. \label{eq:ipc_step}
+\end{align}
+Notice the crucial numerical detail in Eq.~\eqref{eq:ipc_step}: updating $\epsilon_k \leftarrow \epsilon_k + \Delta x_k$ incrementally (and refreshing $\epsilon_k \leftarrow \epsilon_k - (\mu_k^{\mathrm{new}} - \mu_k^{\mathrm{old}})$ after recomputing $\mu_k(x_{k-1})$ for $k \ge 2$) is algebraically identical to $x_k - \mu_k$ yet eliminates catastrophic \texttt{float32} cancellation when $\|\Delta x_k\| \sim \eta_x^4 \approx 10^{-7}$ at \texttt{Block1\_Attn} ($\eta_x = 0.02$).
+
+\begin{proposition}[Single-Sweep Local Stability and Physical Minimum $T_{\mathrm{relax}} = 2$]
+\label{prop:ipc_stability}
+Let $J_k = \partial \mu_{k+1}/\partial x_k$ denote the local sub-block Jacobian. In a single top-down sweep (Eqs.~\eqref{eq:ipc_pull}--\eqref{eq:ipc_step}), updating $x_k$ and refreshing $\mu_{k+1}$ yields the second-order local energy contraction condition $I - \eta_{x,k} J_k J_k^\top \succ 0$ (guaranteed when $\eta_{x,k} \|J_k\|_2^2 < 1$). While $T_{\mathrm{relax}} = 1$ achieves $\cos \approx 1.0000$ gradient alignment at step $0$ (where all $\epsilon_k^{(0)} = 0$), after mid-training weight growth it omits the compensating feedback term $\delta_{x_k} - \epsilon_k$ across refreshed predictions, allowing sign inversions on \texttt{Block2\_Attn}. Setting $T_{\mathrm{relax}} = 2$ with \texttt{QK-Norm} and bounded damping $\eta_x = 0.02$ closes the prediction-refresh feedback loop, maintaining monotonic Free Energy descent ($4/4$ checkpoints) and strictly positive PC-vs-BP alignment through $2{,}000+$ steps (verified empirically in Table~\ref{tab:m21_stability}).
+\end{proposition}
+
+\subsection{Asymmetric $5.0\;\mathrm{B/param}$ Tri-State Compression (\texttt{CompressedTriStateTensor})}
+\label{sec:compression}
+
+To cut resident memory $2.40\times$ below $12.0\;\mathrm{B/param}$ \texttt{Backprop+AdamW} without persistent \texttt{fp32} master weights, every learnable tensor $\theta$ is stored natively as a \texttt{CompressedTriStateTensor} $(W^{\mathrm{fp16}}, W_0^{\mathrm{fp16}}, \Lambda_q^{\mathrm{uint8}})$ occupying exactly $2 + 2 + 1 = \mathbf{5.0\;\mathrm{B/param}}$.
+
+\paragraph{Unbiased IEEE-754 \texttt{fp16} Stochastic Rounding for $W$ and $W_0$.}
+Transient Phase~B semi-implicit updates and Kalman anchor fusions compute in \texttt{float32}:
+\begin{equation}
+    W^{\mathrm{new}}_{32} = \frac{W_{32} + \tilde{\eta}_g\bigl(g_W - \lambda_{\mathrm{wd}} W_{32} + \Lambda_{32} W_{0,32}\bigr)}{1 + \tilde{\eta}_g \Lambda_{32}}, \qquad
+    W_{0,32}^{\mathrm{new}} = W_{0,32} + \frac{\Delta\Lambda_{\mathrm{eff}}}{\Lambda_{32} + \Delta\Lambda_{\mathrm{eff}}}\bigl(W_{32}^{\mathrm{new}} - W_{0,32}\bigr),
+    \label{eq:semi_implicit_kalman}
+\end{equation}
+where $\Delta\Lambda_{\mathrm{eff}} = \min(\Delta\Lambda, \Lambda_{\max} - \Lambda_{32})$ enforces ceiling clamping ($\Lambda_{\max}=100.0$), and $\tilde{\eta}_g$ is the zero-momentum bias-corrected Layerwise RMS step size ($\eta_w = 0.002$, $\rho_v = 0.99$, $\lambda_{\mathrm{wd}} = 0.01$). Each updated scalar $x \in [lo, hi]$ (bracketed by adjacent IEEE-754 \texttt{fp16} representables via \texttt{nextafter}) is written back to resident \texttt{fp16} via unbiased stochastic rounding~\cite{gupta2015deep}:
+\begin{equation}
+    \mathrm{SR}_{\mathrm{fp16}}(x) = \begin{cases}
+        hi & \text{with prob. } (x - lo)/(hi - lo), \\
+        lo & \text{otherwise},
+    \end{cases}
+    \qquad \mathbb{E}\bigl[\mathrm{SR}_{\mathrm{fp16}}(x)\bigr] = x.
+    \label{eq:fp16_sr}
+\end{equation}
+
+\paragraph{Log-Quantized \texttt{uint8} Precision with Monotonic Unbiased Stochastic Rounding (\texttt{Fix~\#23}).}
+Synaptic stiffness $\Lambda \in [0, \Lambda_{\max}]$ spans multiple orders of magnitude and demands fine resolution near $\Lambda = 0$. We encode $\Lambda$ on a 256-level logarithmic grid:
+\begin{equation}
+    q_{\mathrm{cont}}(\Lambda) = 255\,\frac{\ln(1 + \mathrm{clip}(\Lambda, 0, \Lambda_{\max}))}{\ln(1 + \Lambda_{\max})}, \qquad
+    \Lambda(q) = (1 + \Lambda_{\max})^{q / 255} - 1,
+    \label{eq:log_codec}
+\end{equation}
+with exact pins $q = 0 \mapsto 0.0$ and $q = 255 \mapsto \Lambda_{\max}$. Deterministic nearest-bin rounding stalls mid-range consolidation whenever $\Delta\Lambda$ falls below half a log-bin width (Failure Mode~\#23). We therefore quantize $\Lambda^{\mathrm{new}} = \min(\Lambda_{\max}, \Lambda(q^{\mathrm{old}}) + \Delta\Lambda)$ via \textbf{Monotonic Unbiased Stochastic Rounding}:
+\begin{equation}
+    q^{\mathrm{new}} = \begin{cases}
+        255 & \text{if } \Lambda^{\mathrm{new}} \ge \Lambda_{\max}, \\
+        \max\!\Bigl(q^{\mathrm{old}},\; \bigl\lfloor q_{\mathrm{cont}}(\Lambda^{\mathrm{new}}) \bigr\rfloor + \mathbb{I}\!\bigl(u < q_{\mathrm{cont}}(\Lambda^{\mathrm{new}}) - \lfloor q_{\mathrm{cont}}(\Lambda^{\mathrm{new}}) \rfloor\bigr)\Bigr) & \text{otherwise},
+    \end{cases}
+    \label{eq:log_uint8_sr}
+\end{equation}
+where $u \sim \mathrm{Uniform}(0, 1)$.
+
+\begin{proposition}[Exact $0.000000$ Ceiling Drift Under $5.0\;\mathrm{B/param}$ Compression]
+\label{prop:zero_ceil_drift}
+Whenever a synapse reaches ceiling code $q = 255$, Eq.~\eqref{eq:log_codec} decodes $\Lambda(255) = \Lambda_{\max}$ identically, forcing $\Delta\Lambda_{\mathrm{eff}} = \min(\Delta\Lambda, \Lambda_{\max} - \Lambda_{\max}) = 0$. Because the anchor write-back skips entries with $\Delta\Lambda_{\mathrm{eff}} = 0$ (never re-applying $\mathrm{SR}_{\mathrm{fp16}}$ to $W_0$), $W_0^{\mathrm{fp16}}$ remains bit-identical forever ($\max_t \|W_{0,q=255}^{(t)} - W_{0,q=255}^{\mathrm{lock}}\|_\infty = 0.000000$) while $q^{\mathrm{new}} = 255$ permanently by Eq.~\eqref{eq:log_uint8_sr}.
+\end{proposition}
+
+\subsection{Scalar Neuromodulatory Maturity Gating and Depth-Invariant Z-Scoring (\texttt{Fix~\#24A})}
+\label{sec:plasticity_seq}
+
+In multi-block Gauss--Seidel \texttt{iPC} at $\eta_x = 0.02$, raw local Hebbian forces on \texttt{Block1} scale as $\mathcal{O}(\eta_x^4 \approx 1.6 \times 10^{-7})$, causing variance $\mathrm{Var}(|g|) \sim 10^{-14}$ to be swamped by a fixed denominator $\varepsilon = 10^{-12}$, while per-block internal errors rise as downstream Jacobians sharpen (starving \texttt{Block1\_FFN} consolidation; Failure Mode~\#24A). Spring-PC v4.0 resolves both issues via two strictly local rules:
+\begin{enumerate}
+    \item \textbf{Scalar Global-CE Neuromodulatory Maturity Gate:} Every sub-block's decaying-peak tracker (\texttt{SeqMaturityTracker}, $\lambda_f = 0.05$, $\lambda_p = 10^{-4}$, $\tau_m = 0.65$) is driven by the single scalar batch surprise $e_{\mathrm{CE}} = \mathrm{init\_ce\_nats}$ (a biologically plausible global 3-factor neuromodulatory signal with zero \texttt{autograd} and zero task boundaries):
+    \begin{equation}
+        e_{\mathrm{fast}} \leftarrow (1 - \lambda_f)e_{\mathrm{fast}} + \lambda_f e_{\mathrm{CE}}, \quad
+        e_{\mathrm{peak}} \leftarrow \max\!\bigl(e_{\mathrm{fast}}, (1 - \lambda_p)e_{\mathrm{peak}}\bigr), \quad
+        G^{\mathrm{mat}} = \mathrm{clip}_{[0, 1]}\!\left(\frac{\tau_m - e_{\mathrm{fast}}/e_{\mathrm{peak}}}{\tau_m}\right).
+        \label{eq:global_gmat}
+    \end{equation}
+    Upon a neurogenesis wave in any block, \texttt{reset\_for\_newborns} performs an \emph{upward-only} snap $e_{\mathrm{fast}} \leftarrow \max(e_{\mathrm{fast}}, e_{\mathrm{CE}})$, $e_{\mathrm{peak}} \leftarrow \max(e_{\mathrm{peak}}, e_{\mathrm{fast}})$, preventing premature $e_{\mathrm{peak}}$ collapse that would otherwise silence $G^{\mathrm{mat}}$ across later domains (verified in Milestone~3a.3).
+    \item \textbf{Depth-Invariant Max-Normalized Z-Score and Capacity Brake:} For every awake masked parameter tensor $p$ with local force $g_p$ and positive support $\mathcal{P}_p = \{i : m_{p,i} = 1 \land |g_{p,i}| > 0\}$, we scale $\tilde{I}_p = |g_p| / \max_{j \in \mathcal{P}_p} |g_{p,j}|$ whenever $\max_{j \in \mathcal{P}_p} |g_{p,j}| > 10^{-30}$, canceling the $\mathcal{O}(\eta_x^{2(K+1-k)})$ depth factor identically across all blocks before computing the positive-support Z-score $Z_p = (\tilde{I}_p - \mu_{\mathcal{P}}) / (\sigma_{\mathcal{P}} + \varepsilon)$ and precision increment:
+    \begin{equation}
+        \Delta\Lambda_p = \eta_\Lambda \gamma_g G_g^{\mathrm{mat}}\,\mathrm{ReLU}\!\bigl(Z_p - (\tau_{z0} + c_\tau \bar{\Lambda}_p / \Lambda_{\max})\bigr),
+        \label{eq:delta_lam_seq}
+    \end{equation}
+    with frozen calibrated values $\eta_\Lambda = 0.55$, $\tau_{z0} = 1.75$, $c_\tau = 1.5$, and readout multiplier $\gamma_{\mathrm{LM}} = 1.5$.
+\end{enumerate}
+
+\subsection{Stationary \texttt{bilinear\_bigram} Context, \texttt{Dendritic-FFN}, and \texttt{DendriticReadoutBias}}
+\label{sec:dend_seq}
+
+\paragraph{Stationary Zero-Mean \texttt{bilinear\_bigram} Causal Context Signature.}
+To separate domains sharing $100\%$ of ASCII characters while strictly obeying both causality and the Phase~2.2 Stationary-Coordinate Prerequisite, two frozen Gaussian projection matrices $P_0, P_1 \in \R^{d_{\mathrm{ctx}} \times d_{\mathrm{model}}}$ ($d_{\mathrm{ctx}}=128$, $\sigma = d_{\mathrm{model}}^{-1/2}$, zero trainable parameters) form a multiplicative zero-mean bigram sketch and vectorized lower-triangular causal EMA ($\alpha_c = 0.04$):
+\begin{align}
+    z_{b,t} &= \tanh\!\bigl(E_{\mathrm{tok}}[w_{b,t}] P_0^\top\bigr) \odot \tanh\!\bigl(E_{\mathrm{tok}}[w_{b,t-1}] P_1^\top\bigr) \quad (E_{\mathrm{tok}}[w_{b,-1}] = \mathbf{0}), \label{eq:bilinear_sketch} \\
+    c_{b,t} &= \sum_{s=0}^{t} \alpha_c (1 - \alpha_c)^{t - s}\,z_{b,s}, \qquad
+    \hat{u}_{b,t}^{\mathrm{ctx}} = \frac{c_{b,t} - \bar{c}_{b,t}}{\norm{c_{b,t} - \bar{c}_{b,t}}_2 + \varepsilon}. \label{eq:causal_ema}
+\end{align}
+Because $E_{\mathrm{tok}}, P_0, P_1$ are frozen and $c_{b,t}$ sums strictly over $s \le t$, $\hat{u}_{b,t}^{\mathrm{ctx}}$ satisfies exact $\cos = 1.0000$ temporal stationarity and exact $0.000000$ future token leakage while stripping unigram common-mode bias (cutting cross-domain cosine $4\times\text{--}18\times$ vs.\ additive \texttt{SiLU} bigrams; Table~\ref{tab:ctx_probe}).
+
+\paragraph{\texttt{Dendritic-FFN} ($64 \to 256$ Units per Block) and \texttt{DendriticReadoutBias} ($4 \to 16$ Slots, \texttt{Fix~\#24B}).}
+Each FFN block pre-allocates $d_{\mathrm{ffn}}=256$ hidden neurons ($\alpha_{\mathrm{init}}=0.25 \implies 64$ initially awake, $k_{\mathrm{wake}}=64$ per wave) governed by unit dendritic keys $p_i \in \R^{d_{\mathrm{ctx}}}$ and commit-only self-calibrated thresholds $\tau_{d,i}^{\mathrm{adapt}} = \mathrm{clip}(\mu_{s,i} - \kappa_{\mathrm{margin}}\sqrt{\sigma_{s,i}^2 + 10^{-6}}, 0.25, 0.90)$ ($\kappa_{\mathrm{margin}} = 1.75$, $\gamma_d = 12.0$) that remain at $\tau_{\min}$ while flexible and latch permanently upon reaching Active-RF Top-$k_{\mathrm{in}}$ ($k_{\mathrm{in}}=8$) rigidity $R_i \ge \tau_{\mathrm{lock}}$ ($\tau_{\mathrm{lock}}=0.22$). To prevent shared output logits from saturating under harsh vocabulary shifts (such as D4 JSON punctuation), \texttt{CausalLMHead} adds a lightweight $5.0\;\mathrm{B/param}$ context-routed \texttt{DendriticReadoutBias} pool $B^{\mathrm{read}} \in \R^{16 \times V}$ ($+1{,}552$ parameters $= +0.56\%$; $n_{\mathrm{init}}=4$, $k_{\mathrm{wake}}=4$ per wave):
+\begin{equation}
+    b_{b,t}^{\mathrm{read}} = \frac{1}{n_{\mathrm{init}}} \sum_{s=1}^{16} d_{b,t,s}^{\mathrm{read}}\,B_s^{\mathrm{read}},
+    \label{eq:dend_readout}
+\end{equation}
+where newborn readout slots (and newborn FFN units) carry $\mathrm{imprinted} = \texttt{True} \implies \mathrm{floor} = 0$ from birth so D4-awakened slots close cleanly on D1--D3 prompts. Blackout neurogenesis averages active gate counts strictly over post-warmup positions $t \ge 16$ ($k_{\min}^{\mathrm{ffn}} = 26.0$, $k_{\min}^{\mathrm{read}} = 1.50$, $T_{\mathrm{probe}} = 5$, $T_{\mathrm{cool}} = 60$, Guard~1 specialized occupancy $\ge 0.50$).
+
+\begin{proposition}[Exact Causality, Zero-Shock Awakening, and Zero Locked Key/Threshold Drift]
+\label{prop:zero_shock_seq}
+(i)~Perturbing any input token $w_{b,t'}$ with $t' > t$ yields exact $0.000000$ change in $\hat{u}_{b,t}^{\mathrm{ctx}}$, dendritic gates $d_{b,t}$, internal states $x_{k,b,t}$, and logits $z_{b,t}$.
+(ii)~Awakening $k_{\mathrm{wake}}$ dormant \texttt{Dendritic-FFN} neurons (imprinted at $W_{\mathrm{up}}$ with target $\mu=1.0$ and $W_{\mathrm{down},:,j} = \mathbf{0}$) or $k_{\mathrm{wake}}$ \texttt{DendriticReadoutBias} slots (with $B_s^{\mathrm{read}} = \mathbf{0}$ and fixed denominator $1 / n_{\mathrm{init}}$ in Eq.~\eqref{eq:dend_readout}) yields exact $0.000000$ change in output logits $z$ and Free Energy $F$ across all inputs at the moment of awakening.
+(iii)~Once unit/slot $i$ latches $c_i = 1$ ($R_i \ge \tau_{\mathrm{lock}}$), both $p_i$ and $\tau_{d,i}^{\mathrm{adapt}}$ freeze permanently with exact $0.000000$ drift.
+\end{proposition}
+
+% ==============================================================================
+\section{Verification Suite (67/67 Invariants) and Calibration Audit}
+\label{sec:verification}
+
+\subsection{67/67 Automated Mathematical, AST, Compression, and CUDA Invariants}
+All 67 automated invariants across Phase~1 (\texttt{\#1--\#23}), Phase~2/2.2 (\texttt{\#24--\#49}), and Phase~3 (\texttt{\#50--\#67}) pass simultaneously (\texttt{pytest -q}: \textbf{67 passed}, \texttt{ruff check src tests scripts}: \textbf{0 errors}, \texttt{mypy src tests}: \textbf{0 errors across 71 files}) on both CPU and Colab Tesla T4 GPU (\texttt{allow\_tf32=False}, \texttt{CUBLAS\_WORKSPACE\_CONFIG=:4096:8}). Table~\ref{tab:invariants_p3} summarizes the 18 Phase~3 invariants (\texttt{\#50--\#67}) added without modifying any prior test.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the 18 new Phase~3 automated invariants (\texttt{\#50--\#67}), complementing the 49 frozen Phase~1--2.2 invariants (\textbf{67/67 total passing}).}
+\label{tab:invariants_p3}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{clp{8.8cm}c}
+\toprule
+\textbf{IDs} & \textbf{Invariant Family} & \textbf{Verified Mathematical / Engineering Guarantee} & \textbf{Status} \\
+\midrule
+\texttt{\#50} & AST Zero-\texttt{autograd} Guard & Static AST + runtime audit forbids \texttt{.backward()}, \texttt{autograd}, \texttt{nn.Module}, and \texttt{torch.optim} across \texttt{seq/} and \texttt{compression/}. & \textbf{PASS} \\
+\texttt{\#51, \#57} & Exact Analytical Pullbacks & \texttt{RMSNorm}, \texttt{QK-Norm}, \texttt{CausalMHA}, \texttt{ResidualFFN}, \texttt{LMHead} match \texttt{autograd} ($\cos \ge 0.99999$); forward matches BP twin bit-identically. & \textbf{PASS} \\
+\texttt{\#52, \#60} & Strict Causal Zero Leakage & Perturbing tokens $> t$ gives exact $0.000000$ delta on $\hat{u}_{\le t}^{\mathrm{ctx}}$, dendritic gates, internal nodes, and logits $\le t$. & \textbf{PASS} \\
+\texttt{\#53, \#54, \#58} & \texttt{iPC} Physics \& Stability & Monotonic $F$ descent across $T=1,2,4,8$; exact $T=0$ zero-relax inference; \texttt{QK-Norm} + damped $\eta_x=0.02$ passes 300+ step stability. & \textbf{PASS} \\
+\texttt{\#55, \#59, \#63} & $5.0\;\mathrm{B/p}$ Compression & Exact $5.0\;\mathrm{B/p}$ ($2.40\times$ vs.\ \texttt{fp32}), unbiased \texttt{fp16} SR, Fix~\#23 monotonic \texttt{Log-uint8} SR climbs to $q=255$, exact $0.000000$ ceiling drift. & \textbf{PASS} \\
+\texttt{\#56} & Strict CPU/CUDA Determinism & \texttt{allow\_tf32=False}, bit-identical CUDA repeatability (\texttt{torch.equal}), $<10^{-5}$ step-0 and $\cos > 0.9999$ post-training CPU/CUDA parity. & \textbf{PASS} \\
+\texttt{\#61, \#62, \#65} & Dendritic FFN \& Readout & Exact $0.000000$ Zero-Shock on awakening, exact $0.000000$ locked key/$\tau_d$ drift, Active-Dendritic RMS invariance, $5.0\;\mathrm{B/p}$ ReadoutBias. & \textbf{PASS} \\
+\texttt{\#64, \#66, \#67} & Full-Depth Consolidation & Unified $V=97$ ASCII sanitizer; Global CE $G^{\mathrm{mat}}$ + max-normalized Z-score consolidates \texttt{Block1}; depth-invariant \texttt{OracleEWC} Fisher. & \textbf{PASS} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Transparent Calibration Audit: Failure Modes \#21--\#25}
+\label{sec:calibration}
+
+Consistent with Phase~1 and Phase~2 methodology, every failure mode encountered during single-seed (\texttt{seed=42}) Milestone~2 and Milestone~3a pilots was diagnosed mathematically, covered by a permanent invariant, and locked into a \textbf{100\%-frozen configuration (\texttt{SHA-256 = 7521eb59efa05810})} before running multi-seed Milestone~3b (\texttt{seeds=[42, 123, 456]}). Table~\ref{tab:calibration_p3} documents the complete Phase~3 calibration audit.
+
+\begin{table}[htbp]
+\centering
+\caption{Transparent Phase~3 Calibration Audit (\texttt{Failure Modes \#21--\#25}, \texttt{seed=42} pilots) culminating in the frozen Milestone~3b specification (\texttt{SHA-256 = 7521eb59efa05810}).}
+\label{tab:calibration_p3}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{p{1.3cm}p{3.0cm}p{4.6cm}p{4.6cm}p{2.3cm}}
+\toprule
+\textbf{Mode} & \textbf{Pilot Symptom} & \textbf{Root Mathematical Cause} & \textbf{Surgical Fix (Zero \texttt{autograd})} & \textbf{Verified Gain} \\
+\midrule
+\texttt{\#21} & Jacobi $T=1$ stalls \texttt{Block1} ($0.000$ grad) & Synchronous sweep reads $\epsilon_k^{(0)}=0$; error needs $K$ steps to reach \texttt{Block1}. & Top-down Gauss--Seidel \texttt{iPC} sweep ($k=K\dots 1$) with immediate $\epsilon_k$ update. & Step-0 $\cos = 1.00000$ on \texttt{Block1\_Attn}. \\
+\midrule
+\texttt{\#22} & M2.0 \texttt{T2\_Compressed} collapsed to $3.976$ BPC; \texttt{T1} flipped to $-0.995$ & Unbounded $Q, K$ norms caused attention Jacobian blowup ($\eta_x \|J\|_2^2 > 1$) + \texttt{fp32} cancellation in $x_k - \mu_k$. & Per-head \texttt{QK-Norm}, damped $\eta_{x,k} = 0.02 / (1 + \|\delta_{x_k}\|_{\mathrm{rms}})$, incremental $\epsilon_k$ tracking, $T=2$. & M2.1 \texttt{T2\_Comp}: $3.976 \to \mathbf{2.837}$ BPC ($4/4$ mono $F$). \\
+\midrule
+\texttt{\#23} & \texttt{Log-uint8} $\Lambda$ stalled at mid-range codes & Small per-step $\Delta\Lambda$ fell below half a log-bin width under deterministic rounding. & Monotonic unbiased stochastic rounding in \texttt{uint8} code space (Eq.~\eqref{eq:log_uint8_sr}). & Smooth climb to $q=255$ ($0.000000$ drift; Inv.~\#59). \\
+\midrule
+\texttt{\#24A/B/C} & M3a \texttt{Block1} $\bar{\Lambda}=0.00$ ($0$ waves); JSON flooded shared \texttt{LM\_Head} (Final $5.817$ BPC) & $\varepsilon=10^{-12}$ swamped \texttt{Block1} force variance ($\sim 10^{-14}$) + rising internal $e_l$; shared readout bias shifted to JSON; tight $\tau_{\mathrm{margin}}$. & Global CE $G^{\mathrm{mat}}$ + max-normalized Z-score (\texttt{\#24A}), \texttt{DendriticReadoutBias} (\texttt{\#24B}), $\tau_{\mathrm{margin}}=1.75$ (\texttt{\#24C}). & M3a.1 cut Final BPC $5.817 \to 4.364$, unlocked \texttt{Block1}. \\
+\midrule
+\texttt{\#25} & M3a.1 Early-D1 over-freeze (Peak $3.518$, $0$ FFN waves); M3a.2 Wave-1 uncommitted ($0.602 \ge 0.600$ blocked Wave~2) & Aggressive $\tau_m=0.75, \tau_{z0}=1.0$ froze D1 early; \texttt{reset\_for\_newborns} dropped $e_{\mathrm{peak}}$ on D2; \texttt{OracleEWC} needed max-norm Fisher \& $\lambda_{\mathrm{ewc}}=1.5$. & Calibrated $\tau_m=0.65$, $\tau_{z0}=1.75$, $\eta_\Lambda=0.55$, $\lambda_p=10^{-4}$, upward-only \texttt{reset\_for\_newborns}, $k_{\mathrm{in}}=8$, $\tau_{\mathrm{lock}}=0.22$. & M3a.3 Pareto win: Final $3.855$ BPC, Fgt $+0.817$, $3$ FFN + $2$ Readout waves. \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ==============================================================================
+\section{Empirical Results}
+\label{sec:results}
+
+\subsection{Milestone 2.1: Single-Domain TinyShakespeare Physics and $5.0\;\mathrm{B/param}$ Compression}
+\label{sec:m21}
+
+Before continual testing, Milestone~2.1 validates the sequential \texttt{iPC} + \texttt{QK-Norm} + $5.0\;\mathrm{B/param}$ compression engine on TinyShakespeare ($1{,}003{,}854$ train / $111{,}540$ validation characters, $V=65$, $271{,}937$ trainable parameters, $2{,}000$ steps, batch size $16$, $S=64$, \texttt{seed=42}).
+
+\paragraph{Step-0 PC-vs-BP Alignment Across $T_{\mathrm{relax}} \in \{1, 2, 4, 8\}$.}
+Table~\ref{tab:m21_align} confirms that Gauss--Seidel top-down \texttt{iPC} transmits exact analytical local credit assignment all the way down to \texttt{Block1\_Attn} on the very first sweep ($T=1$: $\cos = 1.00000$) and stays above $0.9984$ across all five modules through $T=8$, with strictly monotonic Free Energy ($4.8526 \to 4.7551$).
+
+\begin{table}[htbp]
+\centering
+\caption{Milestone~2.1 step-0 offline PC-vs-BP gradient cosine alignment across relaxation sweeps $T_{\mathrm{relax}} \in \{1, 2, 4, 8\}$ on TinyShakespeare ($V=65$).}
+\label{tab:m21_align}
+\begin{tabular}{cccccc}
+\toprule
+$T_{\mathrm{relax}}$ & \texttt{Block1\_Attn} & \texttt{Block1\_FFN} & \texttt{Block2\_Attn} & \texttt{Block2\_FFN} & \texttt{LM\_Head} \\
+\midrule
+1 & $1.00000$ & $0.99973$ & $0.99984$ & $0.99997$ & $1.00000$ \\
+2 & $0.99999$ & $0.99989$ & $0.99972$ & $0.99993$ & $0.99999$ \\
+4 & $0.99991$ & $0.99979$ & $0.99940$ & $0.99982$ & $0.99994$ \\
+8 & $0.99954$ & $0.99923$ & $0.99849$ & $0.99948$ & $0.99979$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{5-Variant TinyShakespeare Comparison and Mid-Training Stability.}
+Tables~\ref{tab:m21_main} and~\ref{tab:m21_stability} and Figure~\ref{fig:p3_m21} demonstrate two decisive findings: (i)~$T=2$ is the exact physical minimum for stable sequential \texttt{iPC} ($4/4$ monotonic Free Energy checkpoints and positive mid-training alignment through step $2{,}000$, whereas $T=1$ flips sign to $-0.9951$ on \texttt{Block2\_Attn} and diverges to $3.655$ BPC); and (ii)~the $5.0\;\mathrm{B/param}$ compressed engine \texttt{P3\_iPC\_T2\_Compressed} reaches \textbf{$2.837$ Val BPC ($7.15$ PPL)}, \emph{outperforming} full \texttt{fp32} \texttt{P3\_iPC\_T2\_fp32} ($2.943$ BPC, $-0.106$ BPC gain via stochastic-rounding regularization) and landing within $+0.186$ BPC of \texttt{Ref\_Backprop\_AdamW} ($2.651$ BPC) at exact $2.40\times$ smaller resident parameter state ($1.297$ vs.\ $3.112$ MB).
+
+\begin{table}[htbp]
+\centering
+\caption{Milestone~2.1 TinyShakespeare comparison ($2{,}000$ steps, $V=65$, $271{,}937$ trainable parameters, \texttt{seed=42}).}
+\label{tab:m21_main}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Variant} & \textbf{Train BPC $\downarrow$} & \textbf{Val BPC $\downarrow$} & \textbf{Val PPL $\downarrow$} & \textbf{Tri-State / Opt MB (B/p)} & \textbf{Total MB} & \textbf{Monotonic $F$} \\
+\midrule
+\texttt{Ref\_Backprop\_AdamW} & $2.388$ & $2.651$ & $6.28$ & $3.112\;(12.0)$ & $3.175$ & --- \\
+\texttt{P3\_iPC\_T1\_fp32} & $3.632$ & $3.655$ & $12.60$ & $3.112\;(12.0)$ & $3.175$ & $2/4$ \\
+\texttt{P3\_iPC\_T2\_fp32} & $2.734$ & $2.943$ & $7.69$ & $3.112\;(12.0)$ & $3.175$ & $4/4$ \\
+\texttt{P3\_iPC\_T1\_Compressed} & $3.290$ & $3.355$ & $10.23$ & $1.297\;(5.0)$ & $1.328$ & $4/4$ \\
+\rowcolor{green!8} \texttt{P3\_iPC\_T2\_Compressed} & $\mathbf{2.629}$ & $\mathbf{2.837}$ & $\mathbf{7.15}$ & $\mathbf{1.297\;(5.0)}$ & $\mathbf{1.328}$ & $\mathbf{4/4}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Mid-training alignment and monotonic Free Energy audit ($\text{step} = 1, 500, 1000, 2000$), proving why $T_{\mathrm{relax}}=2$ is the exact physical minimum.}
+\label{tab:m21_stability}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Variant} & \multicolumn{4}{c}{\texttt{Block2\_Attn} PC-vs-BP Cosine} & \multicolumn{4}{c}{\texttt{Block1\_Attn} Cosine / Mono $F$} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-9}
+ & Step 1 & Step 500 & Step 1000 & Step 2000 & Step 1 & Step 500 & Step 1000 & Step 2000 \\
+\midrule
+\texttt{P3\_iPC\_T1\_fp32} & $+0.9998$ & $-0.9749$ & $-0.9951$ & $-0.5868$ & $1.000$ (T) & $1.000$ (T) & $1.000$ (\textbf{F}) & $1.000$ (\textbf{F}) \\
+\texttt{P3\_iPC\_T1\_Compressed} & $+0.9998$ & $-0.9300$ & $-0.7842$ & $-0.7225$ & $1.000$ (T) & $1.000$ (T) & $1.000$ (T) & $1.000$ (T) \\
+\texttt{P3\_iPC\_T2\_fp32} & $+0.9996$ & $+0.9257$ & $+0.8577$ & $+0.8044$ & $1.000$ (T) & $0.980$ (T) & $0.989$ (T) & $0.903$ (T) \\
+\rowcolor{green!8} \texttt{P3\_iPC\_T2\_Compressed} & $+0.9996$ & $\mathbf{+0.9570}$ & $\mathbf{+0.8684}$ & $\mathbf{+0.7357}$ & $1.000$ (T) & $0.990$ (T) & $0.987$ (T) & $0.881$ (T) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures_phase3/p3_m2_1_bpc_curves.png}
+\caption{Milestone~2.1 TinyShakespeare training (left) and validation (right) BPC curves over $2{,}000$ steps. $T=2$ compressed \texttt{iPC} ($5.0\;\mathrm{B/param}$, green) smoothly tracks \texttt{Backprop+AdamW} ($12.0\;\mathrm{B/param}$, dashed black) and outperforms full \texttt{fp32} \texttt{iPC} (orange), while $T=1$ oscillates due to \texttt{Block2\_Attn} feedback inversion.}
+\label{fig:p3_m21}
+\end{figure}
+
+At temperature $0.8$ from prompt \texttt{"ROMEO:\textbackslash n"}, zero-\texttt{autograd} $5.0\;\mathrm{B/param}$ \texttt{P3\_iPC\_T2\_Compressed} generates recognizable dialogue formatting, capitalization, and Shakespearean vocabulary: \emph{``ROMEO: And worke him, your we drure for your me his / And my doth oyou. // Lord: He anoine this any, Relysoureme, in a another good trowelthore / His rudes teal and your beany, / To Lork.''}
+
+\subsection{Milestone 3b: Flagship 3-Seed 4-Domain Continual Language Benchmark}
+\label{sec:m3b}
+
+\paragraph{Frozen 4-Domain Benchmark Protocol.}
+All 5 variants train sequentially across four structurally distinct domains sharing a frozen unified $V=97$ printable ASCII vocabulary ($480\text{k}$ train / $50\text{k}$ validation characters per domain, $1{,}500$ steps/domain $= 6{,}000$ steps/seed, $3$ matched seeds \texttt{[42, 123, 456]}, Tesla T4 GPU with \texttt{allow\_tf32=False}):
+\begin{equation*}
+    \text{D1: \texttt{Shakespeare}} \;\longrightarrow\; \text{D2: \texttt{PythonCode}} \;\longrightarrow\; \text{D3: \texttt{WikiProse}} \;\longrightarrow\; \text{D4: \texttt{StructuredJSON}}.
+\end{equation*}
+All baseline variants share exactly $276{,}065$ trainable parameters ($1.316$ MB at $5.0\;\mathrm{B/p}$; $3.159$ MB at $12.0\;\mathrm{B/p}$ for \texttt{AdamW}); \texttt{P3\_Spring\_iPC\_DendriticFFN} adds only the $16 \times 97$ \texttt{DendriticReadoutBias} ($+1{,}552$ params $= +0.56\%$, $277{,}617$ total, $1.324$ MB at $5.0\;\mathrm{B/p}$). Only \texttt{P3\_iPC\_OracleEWC} ($\lambda_{\mathrm{ewc}}=1.5$, depth-invariant Fisher) receives ground-truth domain-end notifications; all Spring-iPC models are \textbf{100\% task-boundary-free}.
+
+\paragraph{Stationary \texttt{bilinear\_bigram} Context Separation Matrix.}
+Table~\ref{tab:ctx_probe} reports the frozen $4 \times 4$ cosine separation probe of Eq.~\eqref{eq:causal_ema} at positions $t \ge 16$ before any training begins. Despite $100\%$ single-character ASCII overlap, \texttt{bilinear\_bigram} achieves strong diagonal self-similarity ($0.353\text{--}0.637$) and clean separation between prose (\texttt{D1}/\texttt{D3}), Python (\texttt{D2}), and JSON (\texttt{D4})---explaining why autonomous neurogenesis naturally shares prose pathways across \texttt{D1}--\texttt{D3} while firing clockwork waves on \texttt{D2} and \texttt{D4}.
+
+\begin{table}[htbp]
+\centering
+\caption{Frozen $4 \times 4$ stationary \texttt{bilinear\_bigram} context cosine similarity matrix ($\alpha_c=0.04$, $t \ge 16$, mean $\pm$ std across validation windows). Diagonal entries bolded.}
+\label{tab:ctx_probe}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Query Domain $\backslash$ Prototype} & \texttt{D1\_Shakespeare} & \texttt{D2\_PythonCode} & \texttt{D3\_WikiProse} & \texttt{D4\_StructuredJSON} \\
+\midrule
+\texttt{D1\_Shakespeare} & $\mathbf{0.353 \pm 0.116}$ & $0.113 \pm 0.144$ & $0.358 \pm 0.122$ & $0.108 \pm 0.131$ \\
+\texttt{D2\_PythonCode} & $0.022 \pm 0.097$ & $\mathbf{0.399 \pm 0.300}$ & $0.046 \pm 0.091$ & $0.353 \pm 0.248$ \\
+\texttt{D3\_WikiProse} & $0.312 \pm 0.133$ & $0.164 \pm 0.140$ & $\mathbf{0.407 \pm 0.126}$ & $0.156 \pm 0.125$ \\
+\texttt{D4\_StructuredJSON} & $0.055 \pm 0.086$ & $0.239 \pm 0.135$ & $0.099 \pm 0.086$ & $\mathbf{0.637 \pm 0.107}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Aggregate 3-Seed Results and Exact Paired Student's $t$-Tests.}
+Tables~\ref{tab:m3b_main} and~\ref{tab:m3b_ttests} and Figures~\ref{fig:p3_bpc}--\ref{fig:p3_cap} present the complete Milestone~3b 3-seed benchmark. Exact two-sided paired Student's $t$-tests with $\mathrm{df} = 2$ use the closed-form identity $p = 1 - |t| / \sqrt{t^2 + 2}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Milestone~3b 3-Seed 4-Domain Continual Language Modeling (\texttt{seeds=[42, 123, 456]}, frozen \texttt{SHA-256 = 7521eb59efa05810}, Mean $\pm$ Std). Exact $0.000000$ locked key, $\tau_d$, and ceiling anchor drift across all 15 runs.}
+\label{tab:m3b_main}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Variant} & \textbf{Peak BPC $\downarrow$} & \textbf{Final Avg BPC $\downarrow$} & \textbf{Final PPL $\downarrow$} & \textbf{Fgt $\Delta$BPC $\downarrow$} & \textbf{D1 BPC $\downarrow$} & \textbf{D4 BPC $\downarrow$} & \textbf{Flex (\%) $\uparrow$} & \textbf{Waves (FFN/R)} & \textbf{Mem MB (B/p)} \\
+\midrule
+\texttt{Ref\_Backprop\_AdamW} & $2.133 \pm 0.016$ & $7.154 \pm 0.154$ & $537.08 \pm 75.43$ & $+6.695 \pm 0.223$ & $10.036 \pm 0.205$ & $0.484 \pm 0.008$ & --- & $0 / 0$ & $3.159\;(12.0)$ \\
+\texttt{P3\_Pure\_iPC\_Compressed} & $2.354 \pm 0.056$ & $7.712 \pm 0.208$ & $911.66 \pm 252.75$ & $+7.144 \pm 0.351$ & $10.860 \pm 0.566$ & $0.592 \pm 0.111$ & $100.0 \pm 0.0$ & $0 / 0$ & $1.316\;(5.0)$ \\
+\texttt{P3\_Spring\_iPC\_Dense} & $3.252 \pm 0.055$ & $4.439 \pm 0.162$ & $29.94 \pm 4.98$ & $+1.582 \pm 0.287$ & $5.459 \pm 0.230$ & $2.021 \pm 0.153$ & $13.9 \pm 0.8$ & $0 / 0$ & $1.316\;(5.0)$ \\
+\texttt{P3\_iPC\_OracleEWC} \emph{(oracle)} & $3.286 \pm 0.067$ & $3.742 \pm 0.047$ & $14.92 \pm 0.60$ & $+0.609 \pm 0.034$ & $3.871 \pm 0.067$ & $2.678 \pm 0.410$ & $5.2 \pm 1.1$ & $0 / 0$ & $1.316\;(5.0)$ \\
+\rowcolor{green!8} \textbf{\texttt{P3\_Spring\_iPC\_DendriticFFN}} & $\mathbf{3.266 \pm 0.025}$ & $\mathbf{3.777 \pm 0.083}$ & $\mathbf{17.25 \pm 1.14}$ & $\mathbf{+0.681 \pm 0.127}$ & $\mathbf{4.231 \pm 0.133}$ & $\mathbf{1.822 \pm 0.060}$ & $\mathbf{29.9 \pm 3.3}$ & $\mathbf{3.7 / 2.0}$ & $\mathbf{1.324\;(5.0)}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact two-sided paired Student's $t$-tests (\texttt{P3\_Spring\_iPC\_DendriticFFN} minus each baseline, $\mathrm{df}=2$, $n=3$ matched seeds).}
+\label{tab:m3b_ttests}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Baseline} & \textbf{Metric} & \textbf{$\Delta$ Mean (\texttt{v4.0 $-$ Base})} & \textbf{$\Delta$ Std} & \textbf{$t$-stat} & \textbf{$p$-value} & \textbf{Cohen's $d_z$} \\
+\midrule
+\texttt{Ref\_Backprop\_AdamW} & \texttt{final\_avg\_val\_bpc} & $\mathbf{-3.377}$ & $0.072$ & $-81.224$ & $\mathbf{0.0002}$ & $-46.89$ \\
+\texttt{Ref\_Backprop\_AdamW} & \texttt{forgetting\_delta\_bpc} & $\mathbf{-6.014}$ & $0.120$ & $-86.664$ & $\mathbf{0.0001}$ & $-50.04$ \\
+\texttt{Ref\_Backprop\_AdamW} & \texttt{d4\_final\_bpc} & $+1.338$ & $0.064$ & $+36.148$ & $0.0008$ & $+20.87$ \\
+\midrule
+\texttt{P3\_Pure\_iPC\_Compressed} & \texttt{final\_avg\_val\_bpc} & $\mathbf{-3.935}$ & $0.189$ & $-36.070$ & $\mathbf{0.0008}$ & $-20.82$ \\
+\texttt{P3\_Pure\_iPC\_Compressed} & \texttt{forgetting\_delta\_bpc} & $\mathbf{-6.463}$ & $0.350$ & $-31.944$ & $\mathbf{0.0010}$ & $-18.44$ \\
+\texttt{P3\_Pure\_iPC\_Compressed} & \texttt{d4\_final\_bpc} & $+1.229$ & $0.162$ & $+13.175$ & $0.0057$ & $+7.61$ \\
+\midrule
+\texttt{P3\_Spring\_iPC\_Dense} & \texttt{final\_avg\_val\_bpc} & $\mathbf{-0.662}$ & $0.169$ & $-6.766$ & $\mathbf{0.0212}$ & $-3.91$ \\
+\texttt{P3\_Spring\_iPC\_Dense} & \texttt{forgetting\_delta\_bpc} & $\mathbf{-0.901}$ & $0.255$ & $-6.126$ & $\mathbf{0.0256}$ & $-3.54$ \\
+\texttt{P3\_Spring\_iPC\_Dense} & \texttt{d4\_final\_bpc} & $-0.200$ & $0.119$ & $-2.893$ & $0.1016$ & $-1.67$ \\
+\texttt{P3\_Spring\_iPC\_Dense} & \texttt{final\_pct\_flexible} & $\mathbf{+15.953\%}$ & $2.530\%$ & $+10.924$ & $\mathbf{0.0083}$ & $+6.31$ \\
+\midrule
+\texttt{P3\_iPC\_OracleEWC} & \texttt{final\_avg\_val\_bpc} & $+0.035$ & $0.066$ & $+0.915$ & $0.4569$ & $+0.53$ \\
+\texttt{P3\_iPC\_OracleEWC} & \texttt{forgetting\_delta\_bpc} & $+0.072$ & $0.160$ & $+0.781$ & $0.5167$ & $+0.45$ \\
+\texttt{P3\_iPC\_OracleEWC} & \texttt{d4\_final\_bpc} & $\mathbf{-0.857}$ & $0.415$ & $-3.577$ & $0.0700$ & $-2.07$ \\
+\texttt{P3\_iPC\_OracleEWC} & \texttt{final\_pct\_flexible} & $\mathbf{+24.631\%}$ & $4.180\%$ & $+10.206$ & $\mathbf{0.0095}$ & $+5.89$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Per-Seed Forensic Neurogenesis, Full-Depth Stiffness, and Hardware/VRAM Audit.}
+Table~\ref{tab:m3b_forensic} inspects every seed of \texttt{P3\_Spring\_iPC\_DendriticFFN}. Without ever receiving a domain boundary signal, Wave~1 fires on exact step $1{,}505$ ($5$ steps into \texttt{D2\_PythonCode}) across \emph{both} \texttt{Block1\_FFN}, \texttt{Block2\_FFN}, and \texttt{DendriticReadoutBias} in $3/3$ seeds, and Wave~2 fires autonomously at steps $4{,}505\text{--}4{,}522$ upon the \texttt{D4\_StructuredJSON} shock. On \texttt{seed=123}, Spring-PC v4.0 fires all $4$ FFN waves on exact steps $1{,}505$ and $4{,}505$ and directly beats privileged \texttt{OracleEWC} on Final Avg BPC ($3.689$ vs.\ $3.729$), Forgetting ($+0.566$ vs.\ $+0.642$), and D4 BPC ($1.770$ vs.\ $2.373$). Across all 3 seeds, \textbf{$728/728$ ($100.0\%$)} awakened neurons/slots survive with balanced full-depth consolidation (e.g., \texttt{seed=123} final $\bar{\Lambda}$: \texttt{Block1\_Attn} $18.06$, \texttt{Block1\_FFN} $12.51$, \texttt{Block2\_Attn} $18.57$, \texttt{Block2\_FFN} $13.20$, \texttt{LM\_Head} $16.45$) and exact $0.000000$ drift. Table~\ref{tab:m3b_hw} confirms that Spring-PC v4.0 consumes \textbf{$106.9$ MB peak GPU VRAM} on Tesla T4---\textbf{$23.5\%$ less VRAM than \texttt{OracleEWC} ($139.6$ MB)}, because \texttt{OracleEWC} must materialize full-model Fisher accumulators.
+
+\begin{table}[htbp]
+\centering
+\caption{Per-seed forensic neurogenesis, retention, and zero-drift audit for \texttt{P3\_Spring\_iPC\_DendriticFFN} across all 3 seeds.}
+\label{tab:m3b_forensic}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{cccccccc}
+\toprule
+\textbf{Seed} & \textbf{Final Row \texttt{[D1, D2, D3, D4]}} & \textbf{Final Avg} & \textbf{Fgt $\Delta$} & \textbf{Flex} & \textbf{FFN Wave Steps} & \textbf{Readout Waves} & \textbf{Survival / Drift} \\
+\midrule
+42 & $[4.353, 4.798, 4.459, 1.808]$ & $3.855$ & $+0.817$ & $33.7\%$ & \texttt{B1@1505, B2@1505, B2@4505} & \texttt{R@1505, R@4505} & $200/200\;(100\%)$ / $0.000000$ \\
+123 & $[4.089, 4.680, 4.217, 1.770]$ & $\mathbf{3.689}$ & $\mathbf{+0.566}$ & $28.4\%$ & \texttt{B1@1505, B2@1505, B1@4505, B2@4505} & \texttt{R@1505, R@4509} & $264/264\;(100\%)$ / $0.000000$ \\
+456 & $[4.252, 4.686, 4.325, 1.887]$ & $3.787$ & $+0.659$ & $27.5\%$ & \texttt{B1@1505, B2@1505, B2@4505, B1@4508} & \texttt{R@1505, R@4522} & $264/264\;(100\%)$ / $0.000000$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Hardware, memory, and throughput audit on Colab Tesla T4 (\texttt{allow\_tf32=False}, $6{,}000$ steps/seed; peak VRAM measured on live \texttt{seeds=[123, 456]}).}
+\label{tab:m3b_hw}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Variant} & \textbf{Params} & \textbf{Resident State} & \textbf{Peak VRAM} & \textbf{Mean Time / 6k} & \textbf{Steps/s} \\
+\midrule
+\texttt{Ref\_Backprop\_AdamW} & $276{,}065$ & $3.159$ MB ($12.0$ B/p) & $94.5$ MB & $56.5$ s & $106.4$ \\
+\texttt{P3\_Pure\_iPC\_Compressed} & $276{,}065$ & $1.316$ MB ($5.0$ B/p) & $101.3$ MB & $300.5$ s & $20.0$ \\
+\texttt{P3\_Spring\_iPC\_Dense} & $276{,}065$ & $1.316$ MB ($5.0$ B/p) & $101.6$ MB & $572.7$ s & $10.5$ \\
+\texttt{P3\_iPC\_OracleEWC} & $276{,}065$ & $1.316$ MB ($5.0$ B/p) & $139.6$ MB & $292.4$ s & $20.5$ \\
+\rowcolor{green!8} \textbf{\texttt{P3\_Spring\_iPC\_DendriticFFN}} & $277{,}617$ & $\mathbf{1.324\;\text{MB}\;(5.0\;\text{B/p})}$ & $\mathbf{106.9\;\text{MB}}$ & $663.2$ s & $9.1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures_phase3/p3_bpc_curves.png}
+\caption{Milestone~3b 3-seed continual validation BPC trajectories (Mean $\pm$ Std). Left: continual average BPC over all seen domains. Right: Domain~1 (Shakespeare) retention across all four domains. \texttt{Backprop+AdamW} and \texttt{Pure iPC} explode past $7\text{--}10$ BPC upon \texttt{D4\_StructuredJSON}, while task-boundary-free \texttt{Spring-PC v4.0} (green) tracks privileged \texttt{Oracle-EWC} cleanly with razor-tight variance.}
+\label{fig:p3_bpc}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures_phase3/p3_pareto_forgetting.png}
+\caption{Milestone~3b 3-seed Pareto comparison (Mean $\pm$ Std): Peak Plasticity BPC, Final Avg BPC, Final D4 JSON BPC, and Forgetting $\Delta$BPC. \texttt{Spring-PC v4.0} matches \texttt{Oracle-EWC} on Final Avg BPC and sub-1-bit forgetting while beating \texttt{Oracle-EWC} by $-0.86$ BPC on D4 plasticity with $6.8\times$ tighter variance.}
+\label{fig:p3_pareto}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures_phase3/p3_capacity_and_memory.png}
+\caption{Milestone~3b capacity preservation and memory footprint (3 seeds). Left: remaining flexible capacity ($\Lambda < 1.0$) after each domain---\texttt{Oracle-EWC} fossilizes to $5.2 \pm 1.1\%$, whereas \texttt{Spring-PC v4.0} retains $29.9 \pm 3.3\%$ ($5.8\times$ higher, $p=0.0095$). Right: exact $2.40\times$ resident memory compression ($1.32$ vs.\ $3.16$ MB).}
+\label{fig:p3_cap}
+\end{figure}
+
+\subsection{Phase~3 Scientific Exit Gates Scorecard}
+Table~\ref{tab:p3_exit_gates} summarizes every Phase~3 scientific exit gate across Milestones~2.1 and~3b.
+
+\begin{table}[htbp]
+\centering
+\caption{Phase~3 (Spring-PC v4.0) Scientific Exit Gates Scorecard.}
+\label{tab:p3_exit_gates}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{p{3.4cm}p{4.3cm}p{6.2cm}c}
+\toprule
+\textbf{Exit Gate} & \textbf{Target Criterion} & \textbf{Verified Phase~3 Outcome} & \textbf{Status} \\
+\midrule
+1. Zero-\texttt{autograd} Sequential \texttt{iPC} & M2.1 $T=2$ compressed matches/approaches BP with monotonic $F$ & \texttt{P3\_iPC\_T2\_Compressed}: $\mathbf{2.837}$ Val BPC ($7.15$ PPL), beats \texttt{fp32} ($2.943$), $+0.186$ of AdamW ($2.651$), $4/4$ mono $F$. & \textbf{PASS} \\
+2. Exact $5.0\;\mathrm{B/param}$ Compression & $2.40\times$ smaller than AdamW, zero ceiling drift & Exact $\mathbf{5.0\;\mathrm{B/p}}$ ($1.324$ vs.\ $3.159$ MB), $-23.5\%$ peak VRAM vs.\ EWC, $0.000000$ ceiling drift ($15/15$ runs). & \textbf{PASS} \\
+3. Beat \texttt{AdamW}, \texttt{Pure iPC} \& \texttt{Spring-Dense} & Statistically significant 3-seed continual LM wins ($p < 0.05$) & Final Avg $\mathbf{3.777 \pm 0.083}$: $-3.377$ vs.\ AdamW ($p=0.0002$), $-3.935$ vs.\ Pure iPC ($p=0.0008$), $-0.662$ vs.\ Dense ($p=0.0212$). & \textbf{PASS} \\
+4. Match / Pareto-Dominate \texttt{OracleEWC} & Match retention boundary-free + preserve plasticity \& flex & Statistically matched Avg ($p=0.4569$) \& Fgt ($+0.681$, $p=0.5167$); $-0.857$ BPC D4 gain; $\mathbf{5.8\times}$ flex ($29.9\%$ vs.\ $5.2\%$, $p=0.0095$). & \textbf{PASS} \\
+5. Autonomous Neurogenesis \& Exact Invariants & Clockwork waves, high survival, $0.0$ drift, 67/67 green & $3.7$ FFN + $2.0$ Readout waves/seed, $\mathbf{728/728\;(100\%)}$ survival, $0.000000$ key/$\tau_d$/ceiling/leak drift, \textbf{67/67} tests. & \textbf{PASS} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ==============================================================================
+\section{Honest Discussion, Limitations, and Phase~4 Scaling Horizon}
+\label{sec:discussion}
+
+\subsection{Transparent Qualitative Post-D4 Generation Audit and Micro-Scale Limitations}
+A rigorous scientific evaluation must inspect free-running text generation alongside perplexity and BPC:
+\begin{enumerate}
+    \item \textbf{Shared-Attention / Shared-\texttt{W\_lm} Punctuation Bleed at $277\text{k}$ Scale:} After $1{,}500$ steps on \texttt{D4\_StructuredJSON}, \texttt{Ref\_Backprop\_AdamW} suffers complete domain override---emitting valid JSON objects even when prompted with \texttt{"ROMEO:\textbackslash n..."}, \texttt{"def compute\_local\_spring..."}, or \texttt{"The history of scientific discovery "}. Conversely, \texttt{P3\_Spring\_iPC\_DendriticFFN} preserves dramatic log-likelihood separation ($4.23$ vs.\ $10.04$ BPC on D1; $1.82$ vs.\ $2.68$ BPC on D4 vs.\ \texttt{OracleEWC}, which outputs prose/backtick artifacts on JSON) and retains English words on \texttt{D1\_Shakespeare} in \texttt{seed=123}. Nevertheless, at micro scale ($277\text{k}$ parameters, $2$ blocks, $d_{\mathrm{model}}=128$, character-level $V=97$), free-running autoregressive sampling after harsh JSON exposure still exhibits cross-domain quote/colon punctuation bleed on D1--D3 prompts across \emph{all} continual methods (including \texttt{OracleEWC}, \texttt{Spring-Dense}, and \texttt{DendriticFFN}). Because attention weights $W_Q, W_K, W_V, W_O$ and the output projection $W_{\mathrm{lm}} \in \R^{97 \times 128}$ remain dense and shared across domains, character-level logit priors still carry residual JSON bias that a 16-slot additive readout vector cannot fully cancel at $d_{\mathrm{model}}=128$.
+    \item \textbf{Wall-Clock Throughput Overhead of Pure-PyTorch \texttt{iPC}:} Although Spring-PC v4.0 uses $2.40\times$ less resident state than \texttt{Backprop+AdamW} and $23.5\%$ less peak VRAM than \texttt{OracleEWC}, our pure-Python/PyTorch \texttt{iPC} implementation runs at $9.1$ steps/s on Tesla T4 versus $106.4$ steps/s for fused cuBLAS/FlashAttention \texttt{Backprop+AdamW} ($\approx 11.7\times$ slower wall-clock), reflecting kernel-launch overhead across sequential Python loops and un-fused \texttt{fp16}/\texttt{uint8} stochastic rounding rather than arithmetic FLOP bottlenecks ($T=2$).
+    \item \textbf{Sample Size ($\mathrm{df}=2$):} While paired effects against \texttt{AdamW}, \texttt{Pure iPC}, \texttt{Spring-Dense}, and \texttt{OracleEWC} flexibility are large and statistically significant ($p = 0.0001\text{--}0.0256$), the D4 plasticity gain over \texttt{OracleEWC} ($-0.857$ BPC across $3/3$ seeds, $d_z = -2.07$) sits at $p = 0.0700$ due to $\mathrm{df}=2$ statistical power.
+\end{enumerate}
+
+\subsection{Phase~4 Scaling Horizon}
+With the complete Phase~1--3 mathematical physics, $5.0\;\mathrm{B/param}$ tri-state compression, and task-boundary-free continual language architecture verified, four concrete engineering upgrades define \textbf{Phase~4}:
+\begin{enumerate}
+    \item \textbf{Subword BPE Tokenization ($V = 2{,}048\text{--}4{,}096$) and Deeper Scale ($6\text{--}12$ Blocks, $d_{\mathrm{model}} \ge 512$):} Moving from character-level ASCII to subword tokens naturally eliminates single-character punctuation overlap across code, prose, and structured data while expanding representational capacity for fluent multi-domain open-ended generation.
+    \item \textbf{Gated Low-Rank Readout and Attention-Value Adapters:} Extending \texttt{DendriticReadoutBias} to context-gated rank-$r$ readout projections and dendritic value projections ($W_V$) directly eliminates shared-$W_{\mathrm{lm}}$ punctuation bleed at $<2\%$ parameter cost.
+    \item \textbf{Fused Triton / CUDA Kernels for $T=2$ \texttt{iPC} and $5.0\;\mathrm{B/param}$ Stochastic Rounding:} Fusing the semi-implicit step, Kalman anchor update, and \texttt{fp16}/\texttt{Log-uint8} stochastic rounding into single memory-bound Triton kernels will close the wall-clock throughput gap against cuBLAS \texttt{AdamW} while realizing hardware-level $2.40\times$ memory-bandwidth speedups.
+    \item \textbf{Dynamic Horizon Recycling and Longer Domain Streams ($10\text{--}50+$ Domains):} Combining our stationary \texttt{bilinear\_bigram} context router with dynamic dendritic pool expansion enables open-ended lifelong continual language modeling on edge hardware.
+\end{enumerate}
+
+\begin{thebibliography}{15}
+
+\bibitem{rao1999predictive}
+R.~P.~N.~Rao and D.~H.~Ballard.
+\newblock Predictive coding in the visual cortex: A functional interpretation of some extra-classical receptive-field effects.
+\newblock \emph{Nature Neuroscience}, 2(1):79--87, 1999.
+
+\bibitem{whittington2017approximation}
+J.~C.~R.~Whittington and R.~Bogacz.
+\newblock An approximation of the error backpropagation algorithm in a predictive coding network with local Hebbian synaptic plasticity.
+\newblock \emph{Neural Computation}, 29(5):1229--1262, 2017.
+
+\bibitem{millidge2022predictive}
+B.~Millidge, A.~Tschantz, and C.~L.~Buckley.
+\newblock Predictive coding approximates backprop along arbitrary computation graphs.
+\newblock \emph{Neural Computation}, 34(6):1329--1368, 2022.
+
+\bibitem{pinchetti2022predictive}
+L.~Pinchetti, T.~Salvatori, B.~Millidge, Y.~Song, Y.~Yordanov, and T.~Lukasiewicz.
+\newblock Predictive coding beyond Gaussian distributions.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2022.
+
+\bibitem{song2024inferring}
+Y.~Song, B.~Millidge, T.~Salvatori, T.~Lukasiewicz, Z.~Xu, and R.~Bogacz.
+\newblock Inferring neural activity before plasticity as a foundation for learning beyond backpropagation.
+\newblock \emph{Nature Neuroscience}, 27:348--358, 2024.
+
+\bibitem{salvatori2024pc}
+T.~Salvatori, A.~Mali, C.~L.~Buckley, T.~Lukasiewicz, R.~P.~N.~Rao, K.~Friston, and A.~Ororbia.
+\newblock Brain-inspired computational intelligence via predictive coding.
+\newblock \emph{arXiv preprint arXiv:2308.07870}, 2024.
+
+\bibitem{kirkpatrick2017ewc}
+J.~Kirkpatrick, R.~Pascanu, N.~Rabinowitz, J.~Veness, G.~Desjardins, A.~A.~Rusu, K.~Milan, J.~Quan, T.~Ramalho, A.~Grabska-Barwinska, D.~Hassabis, C.~Clopath, D.~Kumaran, and R.~Hadsell.
+\newblock Overcoming catastrophic forgetting in neural networks.
+\newblock \emph{Proceedings of the National Academy of Sciences (PNAS)}, 114(13):3521--3526, 2017.
+
+\bibitem{zenke2017si}
+F.~Zenke, B.~Poole, and S.~Ganguli.
+\newblock Continual learning through synaptic intelligence.
+\newblock In \emph{Proceedings of the 34th International Conference on Machine Learning (ICML)}, pages 3987--3995, 2017.
+
+\bibitem{aljundi2018mas}
+R.~Aljundi, F.~Babiloni, M.~Elhoseiny, M.~Rohrbach, and T.~Tuytelaars.
+\newblock Memory aware synapses: Learning what (not) to forget.
+\newblock In \emph{Proceedings of the European Conference on Computer Vision (ECCV)}, pages 139--154, 2018.
+
+\bibitem{masse2018xdq}
+N.~Y.~Masse, G.~D.~Grant, and D.~J.~Freedman.
+\newblock Alleviating catastrophic forgetting using context-dependent gating and synaptic stabilization.
+\newblock \emph{Proceedings of the National Academy of Sciences (PNAS)}, 115(44):E10467--E10475, 2018.
+
+\bibitem{iyer2022dendrites}
+A.~Iyer, K.~Grewal, A.~Velu, L.~O.~Souza, J.~Forest, and S.~Ahmad.
+\newblock Avoiding catastrophe: Active dendrites enable multi-task learning in dynamic environments.
+\newblock \emph{Frontiers in Neurorobotics}, 16:846219, 2022.
+
+\bibitem{zhang2019rmsnorm}
+B.~Zhang and R.~Sennrich.
+\newblock Root mean square layer normalization.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2019.
+
+\bibitem{henry2020qknorm}
+A.~Henry, P.~R.~Dachapally, S.~S.~Pawar, and Y.~Chen.
+\newblock Query-key normalization for transformers.
+\newblock In \emph{Findings of the Association for Computational Linguistics: EMNLP}, pages 4246--4253, 2020.
+
+\bibitem{dehghani2023vit22b}
+M.~Dehghani, J.~Djolonga, B.~Mustafa, P.~Padlewski, J.~Heek, J.~Gilmer, A.~Steiner, M.~Caron, R.~Geirhos, I.~Alabdulmohsin, et~al.
+\newblock Scaling vision transformers to 22 billion parameters.
+\newblock In \emph{Proceedings of the 40th International Conference on Machine Learning (ICML)}, 2023.
+
+\bibitem{gupta2015deep}
+S.~Gupta, A.~Agrawal, K.~Gopalakrishnan, and P.~Narayanan.
+\newblock Deep learning with limited numerical precision.
+\newblock In \emph{Proceedings of the 32nd International Conference on Machine Learning (ICML)}, pages 1737--1746, 2015.
+
+\end{thebibliography}
+
+\end{document}

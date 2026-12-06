@@ -1,0 +1,70 @@
+name: p2_perm10_mnist
+benchmark: permuted_mnist
+num_tasks: 10
+epochs_per_task: 5
+batch_size: 128
+seeds: [42, 123, 456]
+variants:
+  - P2_TopK_Fix12
+  - P2_Dendritic_Fixed
+  - P2_Dendritic_RandomInit_32
+  - P2_Dendritic_Full_32
+data_dir: data
+output_dir: outputs/p2_perm10_mnist
+device: auto
+
+model:
+  dims: [784, 256, 128, 10]
+  activation: silu
+  input_norm: zero_preserving
+  weight_init_mode: kaiming_normal
+  T_relax: 15
+  eta_x: 0.05
+  beta_ce: 1.0
+  eta_w: 0.002
+  rho_v: 0.99
+  eps_v: 1.0e-6
+  eta_min: 0.0002
+  eta_max: 100.0
+  sparsity_mode: dendritic_gate
+  topk_k_active: [64, 32]
+  plasticity:
+    enabled: true
+    strategy: local_curvature
+    lambda_max: 100.0
+    eta_lambda: 0.5
+    lambda_f: 0.05
+    lambda_p: 0.0005
+    tau_m: 0.70
+    tau_z0: 1.0
+    c_tau: 1.5
+    kappa_floor: 0.15
+    rho_w: 0.95
+    eps: 1.0e-8
+    ewc_lambda: 0.0005
+    ewc_normalize: true
+    relative_hidden_maturity_error: true
+    positive_support_zscore: true
+    compress_tri_state: false
+  dendritic:
+    enabled: true
+    neurogenesis_enabled: true
+    init_mode: imprinting
+    zero_mean_imprinting: true
+    imprint_target_mu: 1.0
+    alpha_init: 0.125
+    k_wake: [24, 12]
+    gamma_d: 8.0
+    tau_d: [0.18, 0.25]
+    eta_p: 0.05
+    tau_lock: 0.45
+    adaptive_threshold: false
+    active_rf_top_k: [157, 6]
+    l0_active_input_fraction: 0.20
+    blackout_k_min: [14.0, 9.0]
+    T_probe_blackout: 5
+    T_cool: 235
+    occ_threshold: 0.50
+    tau_occ: 0.25
+    blackout_only: true
+    sigma_jit: 0.05

@@ -1,0 +1,543 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={Spring-PC v3.0 (Phase 2): Dendritic Cosine-Prototype Context Gating and Zero-Shock Local Neurogenesis for Strictly Local Continual Learning},
+    pdfauthor={Spring-PC Research Engineering Team}
+}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\inner}[2]{\left\langle #1, #2 \right\rangle}
+
+\title{\textbf{Spring-PC v3.0 (Phase 2): Dendritic Cosine-Prototype Context Gating and Zero-Shock Local Neurogenesis for Strictly Local Continual Learning}}
+\author{Spring-PC Research Engineering Team \\
+\small Phase 2 Technical Paper, Calibration Audit \& Multi-Seed Empirical Report (v3.0)}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Phase~1 (\textbf{Spring-PC v2.0}), we demonstrated that Tri-State Bayesian Elastic Predictive Coding eliminates both global backpropagation and mechanical anchor drift (exact $0.000000$ ceiling drift), yet still suffers $-34.55 \pm 5.38\%$ Backward Transfer (BWT) on 10-Task Permuted MNIST due to \emph{Dense Forward Interference}: flexible synapses adapting to later tasks inject additive perturbation currents into the same densely active hidden units relied upon by prior tasks. We present \textbf{Spring-PC v3.0 (Phase~2)}, a strictly local, zero-\texttt{autograd}, task-boundary-free architecture that decouples \emph{context routing} from \emph{somatic credit assignment} by integrating five synergistic mechanisms into the frozen Phase~1 engine: (i)~\textbf{Dendritic Cosine-Prototype Context Gating} (\texttt{DendriticCosGate}) with early-commit rigidity locking ($\tau_{\mathrm{lock}}=0.45$) and excitatory-only Hebbian key updates yielding exact $0.000000$ locked key drift; (ii)~\textbf{Active-RF Top-$k_{\mathrm{in}}$ Rigidity} and \textbf{Active-Dendritic RMS Normalization} with a blackout skip guard; (iii)~scale-invariant relative hidden maturity error and positive-support Z-scoring (\texttt{Fix~\#12}) for sparse consolidation parity; (iv)~an iso-parameter pre-allocated \textbf{Dormant Neuron Pool} driven by a \textbf{Coverage-Driven Blackout Cascade} with specialized occupancy ($\mathrm{committed} \lor \mathrm{imprinted}$); and (v)~\textbf{Activity-Matched Zero-Shock Local Dendritic Imprinting} with exact $0.0$ output/energy shock upon neurogenesis. Verified by \textbf{47/47} automated mathematical, CUDA, and AST zero-\texttt{autograd} invariants (including strict IEEE-754 parity with \texttt{allow\_tf32=False}), Spring-PC v3.0 is evaluated across three frozen 3-seed Milestone~4 benchmarks (\texttt{seeds=[42, 123, 456]}, $235{,}146$ max parameters). On flagship \textbf{10-Task Permuted MNIST}, task-boundary-free \texttt{P2\_Dendritic\_Full\_32} achieves \textbf{$85.42 \pm 3.49\%$} final average accuracy ($\mathrm{BWT} = -8.90 \pm 3.90\%$, peak plasticity $93.42 \pm 0.19\%$), significantly outperforming Phase~1 Dense Spring-PC by \textbf{$+20.08 \pm 6.49\%$} ($t=5.361$, $p=0.0331$), calibrated \textbf{Oracle-Boundary EWC} by \textbf{$+14.62 \pm 2.24\%$} ($t=11.297$, $p=0.0077$), fixed-capacity dendritic gating by \textbf{$+63.17\%$} ($p=0.0001$), random-init neurogenesis by \textbf{$+44.56\%$} ($p=0.0069$), and Top-K sparsity by \textbf{$+58.96\%$} ($p=0.0006$), while triggering clockwork $18.0 \pm 0.0$ awakening waves ($100.0\%$ survival across $972/972$ newborns) and preserving $70.1 \pm 2.0\%$ \texttt{L2} flexibility ($2.0\times$ Dense). Conversely, on spatially overlapping \textbf{5-Task Split-MNIST} and \textbf{5-Task Split-FashionMNIST}, pixel-space cosine overlap suppresses blackout awakening, whereas fixed-width 25\% sparse \texttt{P2\_TopK\_Fix12} achieves $95.99 \pm 1.21\%$ and $93.45 \pm 3.88\%$, matching or exceeding Oracle-EWC ($p=0.9459$ and $+0.71\%$ with half the variance) and revealing a clean \textbf{Dual-Regime Principle} that guides Phase~3 feature-space dendritic gating.
+\end{abstract}
+
+% ==============================================================================
+\section{Introduction and Motivation from Phase~1}
+\label{sec:intro}
+
+\subsection{From Synaptic Locking to Dense Forward Interference}
+Phase~1 (\textbf{Spring-PC v2.0}) established a strictly local, zero-\texttt{autograd} Predictive Coding (PC) foundation~\cite{rao1999predictive,whittington2017approximation,millidge2022predictive} in which every synapse $(W, W_0, \Lambda)$ obeys Hookean spring mechanics coupled to online Bayesian Laplace/Kalman precision consolidation. Across 3-seed controlled benchmarks (\texttt{A/B/C/D}), Spring-PC v2.0 doubled pure PC accuracy on 10-Task Permuted MNIST ($65.33 \pm 4.53\%$ vs.\ $32.70 \pm 6.79\%$), matched calibrated Oracle-Boundary EWC~\cite{kirkpatrick2017ewc} on 5-Task Split-MNIST ($96.84 \pm 1.35\%$ vs.\ $96.10 \pm 2.27\%$), preserved $35.3 \pm 0.8\%$ flexible synapses in the narrowest layer \texttt{L2}, and achieved \textbf{exact $0.000000$ ceiling anchor drift} on every locked synapse.
+
+Crucially, this zero-drift telemetry isolated the exact remaining barrier to lifelong continual learning: even when consolidated synapses do not move at all ($|W - W_0| \le 8\times 10^{-5}$, anchor drift $= 0.000000$), Phase~1 dense networks still lose $-34.55 \pm 5.38\%$ BWT over 10 permuted tasks. Because every hidden unit remains densely active on every input, the $35.3\%$--$70.5\%$ still-flexible synapses adapt to Tasks~2--10 and inject additive perturbation currents into the exact same hidden representations relied upon by Task~1. Breaking this \textbf{Dense Forward Interference} barrier without violating spatial locality, without \texttt{autograd}, and without task-boundary oracles is the central scientific objective of \textbf{Phase~2 (Spring-PC v3.0)}.
+
+\subsection{Why Naive Sparsity Fails Under Continual Predictive Coding}
+A tempting shortcut is to impose standard neural-network sparsity on the dense PC engine. Both theoretical analysis and our Phase~2 calibration pilots (Section~\ref{sec:calibration}) demonstrate that three standard sparsity families break under task-boundary-free continual PC:
+\begin{enumerate}
+    \item \textbf{Proximal $L_1$ Activity Penalties on $x_l$:} Adding $\lambda_{\mathrm{act}} \|x_l\|_1$ to the PC Free Energy pushes $x_l$ toward zero relative to $\mu_l = h_{l-1} W_l^\top + b_l^\top$, creating a persistent negative error $\epsilon_l = x_l - \mu_l < 0$ even at zero classification loss. This injects a ghost weight-decay force into the Hebbian update $g_W = \frac{1}{B}\epsilon_l^\top h_{l-1}$ that erodes consolidated representations.
+    \item \textbf{Positive-Cone Homeostatic Thresholding and Competitive $k$-WTA:} Smooth one-sided sparse activations (\texttt{H-SpAct}) and lateral $k$-WTA push activations strictly into the positive orthant ($h \ge 0$), triggering Rank-1 DC spectral blowup (Failure Mode~\#11) and competitive cross-task eviction (Failure Mode~\#13): high-norm later-task neurons raise the lateral threshold $\tau_{k+1}$ and silence prior-task neurons.
+    \item \textbf{Unnormalized Linear-Projection Routing:} Even with symmetric odd deadzones (\texttt{SymSpAct}) or frozen per-sample \texttt{Top-K} masks paired with \texttt{SiLU}, linear projections $W_l h_{l-1}$ share a single weight matrix for both \emph{feature transformation} and \emph{context routing}. Under orthogonal input permutations, random Gaussian projections produce overlapping activations across tasks, preventing true pathway isolation ($26.46 \pm 1.73\%$ on 10-Task Permuted MNIST).
+\end{enumerate}
+
+\subsection{Biological Dendritic--Somatic Decoupling}
+Cortical pyramidal neurons resolve this dilemma by separating \emph{contextual gating} on distal basal/apical dendritic branches from \emph{somatic feedforward integration}~\cite{masse2018xdq,iyer2022dendrites}. Rather than relying on external oracle task labels as in Context-Dependent Gating (XdG)~\cite{masse2018xdq}, \textbf{Spring-PC v3.0} implements strictly local, task-boundary-free \textbf{Dendritic Cosine-Prototype Context Gating} (\texttt{DendriticCosGate}): each hidden neuron $i$ in layer $l$ maintains a unit-norm dendritic key vector $p_{l,i}$ that recognizes the local incoming context $\hat{u}_{l-1}^{(0)}$ independently of its somatic tri-state weights $(W_{l,i}, W_{0,l,i}, \Lambda_{W,l,i})$. When a novel orthogonal task arrives, previously committed subnetworks cleanly close their dendritic gates ($d_{l,n,i} \to 0$), triggering a local \emph{silent-layer blackout} that recruits fresh neurons from a pre-allocated dormant pool via \textbf{Activity-Matched Zero-Shock Local Dendritic Imprinting}---all strictly under \texttt{torch.no\_grad()} and using zero task-boundary signals.
+
+% ==============================================================================
+\section{Mathematical Formulation of Spring-PC v3.0}
+\label{sec:formulation}
+
+Spring-PC v3.0 preserves the entire Phase~1 dense core (\texttt{core/}) bit-for-bit when sparsity and neurogenesis are disabled. Every Phase~2 mechanism plugs cleanly into the existing \texttt{NeuronMaskHook} and \texttt{RelaxationEngine} protocols with strictly local variables and zero \texttt{autograd}.
+
+\subsection{Iso-Parameter Dormant Neuron Pool}
+To guarantee strict iso-parameter fairness against Phase~1 baselines, all models share an identical maximum capacity $784 \to 256 \to 128 \to 10$ ($L=3$, exactly \textbf{235,146} somatic parameters). Each hidden layer $l \in \{1, \dots, L-1\}$ maintains a binary awake mask $m_l \in \{0, 1\}^{d_l}$ (with $m_0 = \mathbf{1}_{d_0}$ and $m_L = \mathbf{1}_{d_L}$), initialized with $\lfloor \alpha_{\mathrm{init}} d_l \rfloor$ awake units and remaining units dormant ($m_{l,i}=0$). At construction, dormant rows and columns are zeroed and awake fan-in weights are rescaled by $\sqrt{d_{l-1} / \|m_{l-1}\|_1}$. All dormant entries are masked in forward prediction, Phase~A relaxation, Hebbian forces, RMS normalization, and Kalman consolidation via $M_{W,l} = m_l m_{l-1}^\top$.
+
+\subsection{Dendritic Cosine-Prototype Context Gating (\texttt{DendriticCosGate})}
+\label{sec:dendritic_gate}
+At forward initialization ($\tau=0$) of each mini-batch of size $B$, each hidden layer $l \in \{1, \dots, L-1\}$ computes normalized local context keys $\hat{u}_{l-1}^{(0)} \in \R^{B \times d_{l-1}}$ and holds the resulting dendritic gate $d_l \in [0, 1]^{B \times d_l}$ strictly frozen across all $T_{\mathrm{relax}}$ Phase~A relaxation steps, preserving exact smooth Free Energy descent and zero-relaxation inference:
+\begin{align}
+    \text{Input layer } (l=1,\; \texttt{L0}):\quad
+    \tilde{x}_{0,n} &= x_{0,n} - \frac{1}{d_0}\sum_{j=1}^{d_0} x_{0,n,j},
+    & \hat{u}_{0,n}^{(0)} &= \frac{\tilde{x}_{0,n}}{\norm{\tilde{x}_{0,n}}_2 + \varepsilon}, \label{eq:uhat_l0} \\
+    \text{Hidden layer } (l \ge 2,\; \texttt{L1+}):\quad
+    \tilde{h}_{l-1,n} &= h_{l-1,n}^{(0)} \odot m_{l-1}^{\mathrm{valid}},
+    & \hat{u}_{l-1,n}^{(0)} &= \frac{\tilde{h}_{l-1,n}}{\norm{\tilde{h}_{l-1,n}}_2 + \varepsilon}, \label{eq:uhat_l1}
+\end{align}
+where $m_{l-1,j}^{\mathrm{valid}} = m_{l-1,j}\,\mathbb{I}\!\left(\sum_{i} m_{l,i}|W_{l,ij}| > 10^{-12}\right)$ restricts the \texttt{L1} cosine denominator strictly to upstream neurons with non-zero outgoing synapses into awake \texttt{L1} units. Notice why Eq.~\eqref{eq:uhat_l1} omits mean subtraction and uses $m_{l-1}^{\mathrm{valid}}$: when a newborn wave awakens in \texttt{L0} with zero outgoing weights ($W_{2,:,i} = \mathbf{0}$), every prior-task vector $\tilde{h}_{1,n}$ and its norm $\norm{\tilde{h}_{1,n}}_2$ remain bit-identical, guaranteeing exact $0.0$ Zero-Shock across \texttt{L1} as well as \texttt{L0}. For newborn imprinting in \texttt{L1}, a parallel buffer $\hat{u}_{l-1}^{\mathrm{imp}}$ normalizes over the full awake upstream mask $m_{l-1}$ so newly awakened \texttt{L0} representations immediately seed \texttt{L1} dendritic keys.
+
+Given unit dendritic key matrix $P_l \in \R^{d_l \times d_{l-1}}$ (rows $p_{l,i}$), cosine similarity $s_{l,n,i} = \inner{\hat{u}_{l-1,n}^{(0)}}{p_{l,i}}$ maps through a smooth zero-cut selective gate:
+\begin{equation}
+    g_{l,n,i}^{\mathrm{sel}} = \tanh\!\Bigl(\gamma_d \max\!\bigl(0,\; s_{l,n,i} - \tau_{d,l}\bigr)\Bigr) \in [0, 1],
+    \label{eq:dend_sel}
+\end{equation}
+with $\gamma_d = 8.0$ and $\tau_d = (0.18, 0.25)$. To eliminate soft-floor key-drift bleed (Failure Mode~\#15), each neuron carries a permanent early-commit latch $c_{l,i} \in \{0, 1\}$ that latches to $1$ once an awake, key-ready neuron reaches Active-RF rigidity $R_{l,i} \ge \tau_{\mathrm{lock}}$ ($\tau_{\mathrm{lock}}=0.45$). Its effective flexibility and dendritic gate are:
+\begin{align}
+    f_{l,i}^{\mathrm{eff}} &= (1 - c_{l,i})\,\max\!\left(0,\; 1 - \frac{R_{l,i}}{\tau_{\mathrm{lock}}}\right)^2, \label{eq:eff_flex} \\
+    \mathrm{floor}_{l,i} &= \begin{cases} 0 & \text{if } i \text{ was imprinted at birth}, \\ f_{l,i}^{\mathrm{eff}} & \text{otherwise}, \end{cases} \label{eq:dend_floor} \\
+    d_{l,n,i} &= m_{l,i}\cdot \begin{cases}
+        1 & \text{if key } p_{l,i} \text{ is uninitialized}, \\
+        \mathrm{floor}_{l,i} + (1 - \mathrm{floor}_{l,i})\,g_{l,n,i}^{\mathrm{sel}} & \text{otherwise}.
+    \end{cases} \label{eq:dend_gate}
+\end{align}
+The frozen gate modulates both forward activations and Phase~A top-down derivatives symmetrically:
+\begin{equation}
+    h_l^{(\tau)} = d_l \odot \phi_l\!\bigl(x_l^{(\tau)}\bigr),
+    \qquad
+    \tilde{\phi}_l'\!\bigl(x_l^{(\tau)}\bigr) = d_l \odot \phi_l'\!\bigl(x_l^{(\tau)}\bigr),
+    \label{eq:dend_mod}
+\end{equation}
+with smooth \texttt{SiLU} hidden activations $\phi_l$.
+
+\paragraph{Excitatory-Only Rigidity-Locked Key Update (Exact Zero Locked Key Drift).}
+During Phase~B, dendritic keys update strictly from excitatory post-relaxation activity $w_{l,n,i} = m_{l,i}\max(0, h_{l,n,i})$ so negative \texttt{SiLU} lobes never dilute same-task prototypes. For every neuron with $A_{l,i} = \sum_{n=1}^{B} w_{l,n,i} > 10^{-6}$, the local activity-weighted context centroid is:
+\begin{equation}
+    \bar{u}_{l,i} = \frac{1}{A_{l,i} + \varepsilon}\sum_{n=1}^{B} w_{l,n,i}\,\hat{u}_{l-1,n}^{(0)},
+    \label{eq:dend_centroid}
+\end{equation}
+zero-centered on \texttt{L0} (or masked by $m_{l-1}$ on \texttt{L1+}). Uninitialized active neurons snap directly to $p_{l,i} \leftarrow \bar{u}_{l,i} / (\norm{\bar{u}_{l,i}}_2 + \varepsilon)$; initialized uncommitted neurons move via:
+\begin{equation}
+    p_{l,i}^{\mathrm{cand}} = p_{l,i} + \eta_p\, f_{l,i}^{\mathrm{eff}}\,(\bar{u}_{l,i} - p_{l,i}),
+    \qquad
+    p_{l,i} \leftarrow \frac{p_{l,i}^{\mathrm{cand}}}{\norm{p_{l,i}^{\mathrm{cand}}}_2 + \varepsilon},
+    \label{eq:dend_update}
+\end{equation}
+with $\eta_p = 0.05$.
+
+\begin{proposition}[Exact Zero Locked Dendritic Key Drift]
+Once neuron $(l, i)$ latches $c_{l,i} = 1$ (upon reaching $R_{l,i} \ge \tau_{\mathrm{lock}}$), Eq.~\eqref{eq:eff_flex} yields $f_{l,i}^{\mathrm{eff}} = 0$ identically and permanently. Because the update branch in Eq.~\eqref{eq:dend_update} is gated by $(1 - c_{l,i}) \land (f_{l,i}^{\mathrm{eff}} > 0)$, $p_{l,i}$ is never overwritten thereafter, guaranteeing exact $\max_t \norm{p_{l,i}^{(t)} - p_{l,i}^{\mathrm{lock}}}_\infty = 0.000000$ across arbitrary task horizons.
+\end{proposition}
+
+\subsection{Active-RF Top-$k_{\mathrm{in}}$ Rigidity and Active-Dendritic RMS}
+\label{sec:rigidity_rms}
+
+\paragraph{Active-RF Conservative Rigidity (Fixes \#10 and \#19B).}
+With zero-preserving MNIST inputs ($\approx 80.9\%$ background zeros) and sparse hidden representations, computing incoming RMS precision over all $d_{l-1}$ synapses severely dilutes neuron rigidity. We therefore compute Conservative Neuron Rigidity over each neuron's $k_{\mathrm{in},l}^{\mathrm{eff}} = \min(k_{\mathrm{in},l}, \|m_{l-1}\|_1)$ stiffest awake incoming synapses:
+\begin{equation}
+    R_{l,i} = m_{l,i}\,\mathrm{clip}_{[0, 1]}\!\left(
+        \max\!\left(
+            \frac{\Lambda_{b,l,i}}{\Lambda_{\max}},\;
+            \frac{1}{\Lambda_{\max}}\sqrt{\frac{1}{k_{\mathrm{in},l}^{\mathrm{eff}}}\sum_{r=1}^{k_{\mathrm{in},l}^{\mathrm{eff}}} \mathrm{TopK}_{r}\!\bigl(\Lambda_{W,l,i,\mathcal{A}_{l-1}}\bigr)^2}
+        \right)
+    \right),
+    \label{eq:active_rf_rigidity}
+\end{equation}
+where $\mathcal{A}_{l-1} = \{j : m_{l-1,j}=1\}$, $k_{\mathrm{in},1} = \mathrm{round}(0.20\,d_0) = 157$ on \texttt{L0}, and $k_{\mathrm{in},2} = 12$ (5-task) or $6$ (10-task, matching the sparse excitatory subset of $24$ awake \texttt{L0} units per task) on \texttt{L1}.
+
+\paragraph{Active-Dendritic RMS Normalization with Blackout Skip Guard (Fix \#18A).}
+In Phase~1, scalar Layerwise RMS normalized $\|g_{W,l}\|_F^2$ by total awake synapse count $\|m_l\|_1 \|m_{l-1}\|_1$. Under dendritic gating, however, all prior-task blocks are awake ($m_{l,i}=1$) yet closed ($d_{l,n,i}=0$), diluting the mean squared force by $(N_{\mathrm{tasks}})^2$ and exploding $\tilde{\eta}_l$ by up to $100\times$. Define the effective firing count of hidden layer $l$ on the current batch as:
+\begin{equation}
+    \hat{a}_l = \frac{1}{B}\sum_{n=1}^{B}\sum_{i=1}^{d_l} \mathbb{I}(d_{l,n,i} > 10^{-3}),
+    \qquad
+    \hat{a}_0 = d_0,\quad \hat{a}_L = d_L.
+    \label{eq:eff_act}
+\end{equation}
+Layer $l$'s RMS denominator is replaced by $\mathcal{D}_l^{\mathrm{act}} = \hat{a}_l \cdot \hat{a}_{l-1}$:
+\begin{equation}
+    \bar{g}_l^2 = \frac{\norm{g_{W,l} \odot M_{W,l}}_F^2}{\mathcal{D}_l^{\mathrm{act}}}.
+    \label{eq:active_dend_rms}
+\end{equation}
+Furthermore, during a blackout batch ($\hat{a}_l < 1$ for $l < L$, or $\hat{a}_{l-1} < 1$ for $l > 1$), the RMS state $(v_l, t_l)$ is strictly \emph{skipped} (returning current $\tilde{\eta}_l$ unchanged) so silent blackout steps cannot drag $v_l \to 0$ and destabilize the first post-awakening update.
+
+\begin{proposition}[Active-Dendritic RMS Block-Count Invariance]
+Suppose a network adds $K$ orthogonal sleeping blocks ($m_{l,i}=1$, $d_{l,n,i}=0$ on the active task) while keeping the active block's forces identical. Because both $\norm{g_{W,l} \odot M_{W,l}}_F^2$ and $\mathcal{D}_l^{\mathrm{act}} = \hat{a}_l \hat{a}_{l-1}$ exclude sleeping blocks identically, $\bar{g}_l^2$ and $\tilde{\eta}_l$ remain strictly invariant to the number of dormant or sleeping prior-task subnetworks.
+\end{proposition}
+
+\subsection{Sparse Consolidation Parity (\texttt{Fix~\#12})}
+Under sparse activations, raw hidden prediction error energy $e_l = \frac{1}{B\|m_l\|_1}\|\epsilon_l \odot m_l\|_F^2$ scales down with $\|h_l\|^2$, while $75\%$--$90\%$ exact-zero curvature entries collapse the Z-score standard deviation across synapses. Without changing Phase~1 defaults (\texttt{False}), Phase~2 models activate two strictly local normalizations:
+\begin{align}
+    e_l^{\mathrm{rel}} &= \frac{\norm{\epsilon_l \odot m_l}_F^2}{\norm{\mu_l \odot m_l}_F^2 + \varepsilon} \qquad (l < L), \label{eq:rel_err} \\
+    \mathcal{P}_l &= \bigl\{(i,j) : M_{W,l,ij} = 1 \;\land\; S_{W,l,ij} > 10^{-12}\bigr\}, \label{eq:pos_support}
+\end{align}
+computing the maturity gate $G_l^{\mathrm{mat}}$ from $e_l^{\mathrm{rel}}$ on hidden layers (exact scale invariance under $\epsilon_l, \mu_l \mapsto c\epsilon_l, c\mu_l$) and computing the noise-floor Z-score mean and standard deviation strictly over the positive-support set $\mathcal{P}_l$ (zero-curvature synapses receive $\Delta\Lambda = 0$).
+
+\subsection{Coverage-Driven Blackout Cascade and Adjacent Maturity Reset}
+\label{sec:blackout_cascade}
+Under \texttt{DendriticCosGate}, when a novel orthogonal task arrives, committed dendritic gates close ($d_l \to 0$), which causes $\epsilon_l = x_l - \mu_l \to 0$ (Failure Mode~\#16: silent-layer blackout blindness). Standard error-surge triggers never fire when the layer is silent. Spring-PC v3.0 therefore governs neurogenesis in hidden layer $l$ via a strictly local three-guard blackout trigger:
+\begin{enumerate}
+    \item \textbf{Guard~1 — Specialized Occupancy (10-Task Scalable):} Let $\mathrm{occ}_l = \frac{1}{\|m_l\|_1}\sum_{i: m_{l,i}=1} R_{l,i}$ and define the specialized awake fraction counting both early-committed units and zero-floor imprinted newborns:
+    \begin{equation}
+        \rho_l^{\mathrm{spec}} = \frac{1}{\|m_l\|_1}\sum_{i: m_{l,i}=1} \mathbb{I}\!\bigl(c_{l,i} = 1 \;\lor\; \mathrm{imprinted}_{l,i} = 1\bigr).
+        \label{eq:spec_occ}
+    \end{equation}
+    Awakening requires dormant capacity remaining ($\|m_l\|_1 < d_l$) and $(\mathrm{occ}_l \ge \tau_{\mathrm{occ}} \;\lor\; \rho_l^{\mathrm{spec}} \ge 0.50)$ with $\tau_{\mathrm{occ}} = 0.25$. Counting $\mathrm{committed} \lor \mathrm{imprinted}$ blocks premature Task~1 firing (where $c = \mathrm{imprinted} = 0$) while preventing Guard~1 starvation on Tasks~6--10 when growing pools of zero-floor imprinted newborns dilute average raw rigidity $\mathrm{occ}_l < 0.25$ (verified as Invariant~\#46).
+    \item \textbf{Guard~2b — Local Blackout Trigger with Upstream Guard:} Track consecutive batches where $\hat{a}_l < k_{\min,l}$ (with $k_{\min}=(14, 9)$ for 10-task 32/16, $(22, 12)$ for 5-task 64/32). For $l \ge 2$, the counter freezes whenever the upstream layer is itself in blackout ($\hat{a}_{l-1} < k_{\min,l-1}$), guaranteeing a clean causal cascade: \texttt{L0} awakens first (batch $+5$, $T_{\mathrm{probe}}^{\mathrm{bo}} = 5$), immediately supplies rich task activations $h_1$, and \texttt{L1} awakens 5 batches later (batch $+10$). Under dendritic gating, error-surge Guard~2a is disabled (\texttt{blackout\_only\_for\_dendritic=True}) to eliminate false-positive waves caused by normal $W_{\mathrm{out}}$ growth (Fix~\#18B).
+    \item \textbf{Guard~3 — Post-Awakening Cooldown and Local Adjacent $G^{\mathrm{mat}}$ Reset:} After awakening $k_{\mathrm{wake},l}$ dormant neurons, layer $l$ enters a cooldown of $T_{\mathrm{cool}}$ batches ($235$ for Permuted MNIST, $47$ for Split benchmarks; $0.5$ epoch) and resets the maturity gates ($G_j^{\mathrm{mat}}$ cold-start) of the local adjacent triplet $j \in \{l-1, l, l+1\} \cap \{1, \dots, L\}$ (Fix~\#17A), preventing newborn pathways from prematurely consolidating before learning the new task.
+\end{enumerate}
+
+\subsection{Activity-Matched Zero-Shock Local Dendritic Imprinting}
+\label{sec:imprinting}
+When Guard~1--3 triggers in layer $l$ for target dormant slots $\mathcal{I}_{\mathrm{new}}$ ($|\mathcal{I}_{\mathrm{new}}| = k_{\mathrm{wake},l}$), Spring-PC v3.0 initializes each newborn $i_r \in \mathcal{I}_{\mathrm{new}}$ strictly from local batch tensors $(\hat{u}_{l-1}^{\mathrm{imp}}, h_{l-1}, \epsilon_l, m_l, m_{l-1})$:
+\begin{enumerate}
+    \item \textbf{Error / Local Novelty Candidate Ranking:} Filter valid samples with $\norm{h_{l-1,n} \odot m_{l-1}}_2 > 10^{-3}$. Rank by local error $q_n = \|\epsilon_{l,n} \odot m_l\|_2^2$; if the layer is in blackout ($\bar{q} < 10^{-6}$), fall back seamlessly to local dendritic novelty:
+    \begin{equation}
+        q_n = 1 - \max_{i:\, m_{l,i}=1,\, \mathrm{ready}_{l,i}=1} \inner{\hat{u}_{l-1,n}^{\mathrm{imp}}}{p_{l,i}},
+        \label{eq:novelty_rank}
+    \end{equation}
+    keeping the top $M = \min(B_{\mathrm{valid}}, 4 k_{\mathrm{wake},l})$ candidates.
+    \item \textbf{Anti-Clone Greedy Farthest-Point Cosine Selection:} Starting from candidate $0$, iteratively select the candidate minimizing its maximum cosine similarity to all previously selected candidates in $\hat{u}_{l-1}^{\mathrm{imp}}$ space, ensuring diverse non-clone receptive fields.
+    \item \textbf{Activity-Matched Incoming Norm (Fix~\#19A):} Form unit somatic direction $w_{\mathrm{unit}}$ from the selected sample's context vector (zero-centered on \texttt{L0}; restricted to active support of $\hat{u}_1^{\mathrm{imp}}$ on \texttt{L1}) perturbed by orthogonal Gaussian jitter ($\sigma_{\mathrm{jit}} = 0.05$). Compute the awake median row norm $\bar{r}_{W,l}$ (via deterministic \texttt{torch.sort}) and cap the row norm so birth pre-activation never exceeds $\mu_{\mathrm{target}} = 1.0$:
+    \begin{equation}
+        r_{\mathrm{imp}} = \min\!\left(\bar{r}_{W,l},\; \frac{\mu_{\mathrm{target}}}{\max\!\bigl(\inner{w_{\mathrm{unit}}}{h_{l-1,n_r} \odot m_{l-1}},\, 10^{-6}\bigr)}\right),
+        \qquad
+        W_{l, i_r, :}^{\mathrm{init}} = W_{0, l, i_r, :}^{\mathrm{init}} = r_{\mathrm{imp}}\,w_{\mathrm{unit}},
+        \label{eq:activity_matched_imp}
+    \end{equation}
+    with $\Lambda_{W,l,i_r,:} = \mathbf{0}$, $b_{l,i_r} = b_{0,l,i_r} = \Lambda_{b,l,i_r} = 0$. This eliminates the $156\times$ \texttt{L1} RMS collapse observed when aligning high-norm hidden vectors directly to $\bar{r}_{W,l}$ (Failure Mode~\#19A).
+    \item \textbf{Dendritic Key Imprinting \& Zero-Shock Outgoing Weights:} Imprint $p_{l,i_r} \leftarrow \hat{u}_{l-1,n_r}^{\mathrm{imp}}$ directly with $\mathrm{key\_ready}_{l,i_r}=1$, $\mathrm{imprinted}_{l,i_r}=1$ ($\mathrm{floor}_{l,i_r}=0$), $c_{l,i_r}=0$, and initialize outgoing synapses to exact zero before flipping the mask:
+    \begin{equation}
+        W_{l+1, :, i_r}^{\mathrm{init}} = W_{0, l+1, :, i_r}^{\mathrm{init}} = \mathbf{0},
+        \qquad
+        \Lambda_{W, l+1, :, i_r} = \mathbf{0},
+        \qquad
+        m_{l, i_r} \leftarrow 1.
+        \label{eq:zero_shock}
+    \end{equation}
+\end{enumerate}
+
+\begin{theorem}[Exact Zero-Shock Awakening Across All Layers]
+Under Eqs.~\eqref{eq:uhat_l1} and \eqref{eq:zero_shock}, awakening any subset $\mathcal{I}_{\mathrm{new}}$ in hidden layer $l$ produces exact zero perturbation to all downstream predictions $\mu_{l+1}, \dots, \mu_L$, exact zero perturbation to all downstream dendritic gates $d_{l+1}, \dots, d_{L-1}$, exact zero perturbation to output logits $x_L^{(0)}$, and exact zero jump in Unified Free Energy $F$ on any held-out prior-task batch $(x_0^{\mathrm{old}}, y^{\mathrm{old}})$.
+\end{theorem}
+\begin{proof}
+Because $W_{l+1, :, i_r}^{\mathrm{init}} = \mathbf{0}$ for every $i_r \in \mathcal{I}_{\mathrm{new}}$, the contribution $\sum_{i_r \in \mathcal{I}_{\mathrm{new}}} h_{l,n,i_r}^{(0)} W_{l+1, :, i_r}^{\mathrm{init}} = \mathbf{0}$, leaving $\mu_{l+1}^{(0)}$ bit-identical. Simultaneously, $\sum_k m_{l+1,k}|W_{l+1,k,i_r}^{\mathrm{init}}| = 0$, so $m_{l,i_r}^{\mathrm{valid}} = 0$ in Eq.~\eqref{eq:uhat_l1}; thus $\tilde{h}_{l,n}$ and $\hat{u}_{l,n}^{(0)}$ remain bit-identical, leaving $d_{l+1}$ and all subsequent layers $l+2, \dots, L$ bit-identical. Finally, at forward initialization $x_{l,i_r}^{(0)} = \mu_{l,i_r}^{(0)} \implies \epsilon_{l,i_r}^{(0)} = 0$, while $\Lambda_{W,l,i_r,:}=\mathbf{0}$ and $\Lambda_{W,l+1,:,i_r}=\mathbf{0}$ contribute zero spring energy $U_{\mathrm{spring}}$, so $\Delta F = 0.0$ identically.
+\end{proof}
+
+\subsection{Ablation Sparsity Baseline: Frozen-Mask Top-K with \texttt{Fix~\#12}}
+To isolate the role of dendritic context gating versus non-contextual sparse routing, we evaluate \texttt{P2\_TopK\_Fix12}: full $256/128$ awake width with \texttt{SiLU} activations, per-sample \texttt{Top-K} binary support masks $K_l \in \{0, 1\}^{B \times d_l}$ ($k_{\mathrm{active}} = (64, 32)$, i.e.\ 25\% active width) computed at $\tau=0$ by $|x_l^{(0)}|$ via deterministic index broadcasting and frozen across all $T_{\mathrm{relax}}$ steps, paired with Active-RF rigidity and \texttt{Fix~\#12} sparse consolidation parity.
+
+% ==============================================================================
+\section{Verification Suite and Transparent Calibration Audit}
+\label{sec:calibration}
+
+\subsection{47/47 Automated Mathematical, AST, and CUDA Invariants}
+Before executing Milestone~4 benchmarks, the codebase passed \textbf{47/47 automated invariants} (\texttt{pytest -q}), \textbf{0} \texttt{ruff} lint warnings, and \textbf{0} strict \texttt{mypy} type errors across all 50 source and test modules:
+\begin{itemize}
+    \item \textbf{23 Phase~1 Invariants (Zero Regression):} AST scan enforcing zero \texttt{autograd}/\texttt{torch.optim} across \texttt{core/}, \texttt{plasticity/}, \texttt{sparsity/}, \texttt{neurogenesis/}, and \texttt{experiments/}; exact \texttt{SiLU}/\texttt{Tanh} derivatives; monotonic Free Energy descent; zero-relaxation inference; unconditional semi-implicit stability; Kalman zero-lag and analytical drift bound; offline PC-vs-BP cosine alignment ($\ge 0.85$); and A/B/C/D policy contracts.
+    \item \textbf{24 Phase~2 \& CUDA Invariants:} $C^1$ continuity of \texttt{H-SpAct}/\texttt{SymSpAct}; exact $0.0$ Zero-Shock across both \texttt{L0} and \texttt{L1}; anti-clone diversity and absence of stillbirth; exact $0.0$ orthogonal dendritic gate and $0.000000$ locked key drift; blackout cascade with upstream guard; adjacent $G^{\mathrm{mat}}$ reset; Active-Dendritic RMS block-count invariance and blackout skip guard; activity-matched norm bounds ($[0.5, 1.25]$) without RMS shock; 10-task Specialized Occupancy Guard (\texttt{committed | imprinted}, Invariant~\#46); and full live CUDA execution with \texttt{allow\_tf32=False}, \texttt{CUBLAS\_WORKSPACE\_CONFIG=:4096:8}, zero \texttt{scatter\_}/\texttt{NLLLoss}/\texttt{.median()} non-deterministic CUDA ops, checkpoint resume, Phase~1 JSON merging, and analytical paired $t$-tests (Invariant~\#47).
+\end{itemize}
+
+\subsection{Iterative Calibration Audit: Failure Modes \#10--\#19}
+In strict adherence to empirical Stop-Gate discipline, every single architectural upgrade from Pilot~v1 through Pilot~v3.5 was diagnosed on single-seed (\texttt{seed=42}) diagnostic runs before freezing 100\% of hyperparameters prior to 3-seed Milestone~4 execution. Table~\ref{tab:calibration_audit} records all ten failure modes encountered and resolved transparently.
+
+\begin{table}[htbp]
+\centering
+\caption{Transparent Phase~2 Calibration Audit: Failure Modes \#10--\#19 isolated on \texttt{seed=42} diagnostic pilots prior to Milestone~4 hyperparameter freeze.}
+\label{tab:calibration_audit}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{p{1.2cm}p{3.4cm}p{4.3cm}p{5.5cm}}
+\toprule
+\textbf{ID} & \textbf{Failure Mode} & \textbf{Observed Diagnostic Symptom} & \textbf{Strictly Local Architectural Resolution} \\
+\midrule
+\#10 & Sparse-Input Rigidity Dilution & Raw incoming RMS over 784 pixels ($80.9\%$ zeros) underestimated neuron rigidity by $\sim 5\times$. & Active-RF Top-$k_{\mathrm{in}}$ rigidity (Eq.~\eqref{eq:active_rf_rigidity}); lifts Task~1 sparse calibration above $95.6\%$. \\
+\#11 & Additive Threshold Rank-1 DC Blowup & Positive-only \texttt{H-SpAct} shifted layer means positive, causing spectral blowup and \texttt{L0} collapse. & Replaced by smooth odd \texttt{SymSpAct} / \texttt{SiLU} + \texttt{DendriticCosGate} with zero-centered \texttt{L0} keys. \\
+\#12 & Sparse Consolidation Starvation & Hidden raw $\epsilon_l^2$ shrunk with sparsity and $85\%$ zeros collapsed Z-score $\sigma_S$ (Pilot~v1 Top-K $79.60\%$). & Relative hidden maturity error $e_l^{\mathrm{rel}}$ + positive-support Z-score (Eqs.~\eqref{eq:rel_err}--\eqref{eq:pos_support}); FashionMNIST Top-K $97.34\%$. \\
+\#13 & Positive-Cone \& Lateral $k$-WTA Eviction & Competitive $k$-WTA raised $\tau_{k+1}$ on later tasks, evicting consolidated T1 units (Cortical C $69.39\%$). & Non-competitive \texttt{DendriticCosGate}: neuron-independent cosine gating eliminates cross-task eviction. \\
+\#14 & Delayed \texttt{L0} Awakening & \texttt{L0} matured too slowly under raw $\epsilon_0^2$, starving early neurogenesis waves. & Resolved jointly by Fix~\#12 relative hidden maturity scaling and Guard~2b blackout detection. \\
+\#15 & Soft-Floor Key-Drift Bleed & Pilot~v3.0 soft floor $(1-R)^2$ stayed $>0$ at $R<1$, leaking keys across Tasks~1--2 ($66.91\%$). & Early-Commit permanent latch ($\tau_{\mathrm{lock}}=0.45$) + excitatory $\mathrm{ReLU}(h)$ centroid $\implies 0.000000$ key drift. \\
+\#16 & Silent-Layer Blackout Blindness & When committed dendritic gates closed ($d_0 \to 0$), $\epsilon_0 \to 0$ blinded error-surge Guard~2a (Pilot~v3.1 $57.03\%$). & Guard~2b blackout trigger ($T_{\mathrm{probe}}^{\mathrm{bo}}=5$) + upstream guard + novelty fallback + raw $\hat{u}_1^{\mathrm{imp}}$ (Pilot~v3.2 $68.27\%$). \\
+\#17 & Blackout Premature Consolidation & Post-blackout $G^{\mathrm{mat}}$ opened immediately on low error, locking newborns before learning. & Blackout-only adjacent triplet $\{l-1,l,l+1\}$ maturity reset + post-cooldown $e_{\mathrm{slow}}$ re-baseline (Pilot~v3.3 $69.93\%$). \\
+\#18 & Dendritic RMS Dilution \& False Waves & Sleeping blocks diluted RMS by $N_{\mathrm{tasks}}^2$ (T4 $43.32\%$); $W_{\mathrm{out}}$ growth triggered spurious Guard~2a waves. & Active-Dendritic RMS ($\mathcal{D}_l^{\mathrm{act}}=\hat{a}_l\hat{a}_{l-1}$) + blackout skip guard + blackout-only trigger (T4 $43.3\% \to 93.3\%$, $0$ spurious waves). \\
+\#19 & $156\times$ Imprinted Norm RMS Shock & Aligning \texttt{L1} newborns to $\bar{r}_{W,1}$ produced huge birth pre-activations and crashed $\tilde{\eta}_1$ by $156\times$. & Activity-matched norm ($\mu_{\mathrm{target}}=1.0$, Eq.~\eqref{eq:activity_matched_imp}) + \texttt{L1} $k_{\mathrm{in}}=(12/6)$ $\implies$ Pilot~v3.5 \textbf{5-Task $92.65\%$} ($+5.19\%$ vs.\ Dense), \textbf{10-Task smoke $89.94\%$}. \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+On the final single-seed 10-task smoke test (\texttt{P2v3\_5\_Dendritic\_Full\_32}, \texttt{seed=42}, CPU), one scalability boundary was caught prior to freezing Milestone~4: by Task~6, the growing pool of zero-floor imprinted newborns diluted raw layer-average rigidity $\mathrm{occ}_0$ below $0.25$ ($0.243 \to 0.166$). Updating Guard~1 to count specialized units $\rho_l^{\mathrm{spec}} = \mathrm{mean}(\mathrm{committed} \lor \mathrm{imprinted})$ (Eq.~\eqref{eq:spec_occ}, locked as Invariant~\#46) immediately restored clockwork 18-wave awakening ($89.94\%$, $\mathrm{BWT}=-3.38\%$, $67.9\%$ \texttt{L2} flex). All hyperparameters were then \textbf{100\% frozen} for Milestone~4.
+
+% ==============================================================================
+\section{Experimental Protocol and Multi-Seed Milestone~4 Results}
+\label{sec:experiments}
+
+\subsection{Protocol, Iso-Parameter Fairness, and Hardware Provenance}
+All Milestone~4 benchmarks run strictly over three independent random seeds (\texttt{seeds=[42, 123, 456]}), $5$ epochs per task, batch size $128$, zero-preserving $[0,1]$ inputs, and identical maximum capacity $784\text{--}256\text{--}128\text{--}10$ ($235{,}146$ somatic parameters; $2.69\text{ MB}$ tri-state \texttt{float32} plus $0.89\text{ MB}$ dendritic keys for gated models). For Benchmarks~A and~C, verified 3-seed Phase~1 baselines (\texttt{Model\_A\_Baseline}, \texttt{Model\_B\_UniformControl}, \texttt{Model\_C\_local\_curvature}, calibrated \texttt{Model\_D\_OracleEWC} at $\lambda_{\mathrm{ewc}}=5\times 10^{-4}$) are merged directly from saved Phase~1 JSON artifacts on matched seeds. For Benchmark~B (Split-FashionMNIST), all five models execute from scratch within the same runner. Statistical significance is assessed using exact zero-dependency two-sided paired Student's $t$-tests ($\mathrm{df} = 2$) over matched seeds.
+
+\paragraph{Hardware Provenance and IEEE-754 Parity Audit.}
+Benchmarks~A and~B plus \texttt{seed=42} of the first three variants in Benchmark~C executed on Colab CPU; Benchmark~C resumed via crash-resilient per-seed Drive checkpoints on \textbf{NVIDIA Tesla T4} GPU (\texttt{P2\_Dendritic\_Full\_32} ran all 3 seeds on Tesla T4 at $14.48$--$15.84\text{ s/epoch}$ and $2{,}157.8\text{ MB}$ peak VRAM; other Phase~2 Benchmark~C variants ran seeds $123, 456$ on T4 at $10.42$--$14.87\text{ s/epoch}$). With \texttt{allow\_tf32=False} and \texttt{CUBLAS\_WORKSPACE\_CONFIG=:4096:8}, Tesla T4 reproduced local CPU's \texttt{seed=42} 10-task smoke run within $0.55\%$ Final Avg Acc ($89.39\%$ vs.\ $89.94\%$), $0.47\%$ Peak Plasticity ($93.44\%$ vs.\ $92.97\%$), and \textbf{exact identical awakening batch indices} across all 18 waves.
+
+\subsection{Benchmark C (Flagship): 10-Task Permuted MNIST}
+Table~\ref{tab:perm10_main} presents the unified 8-model comparison, Table~\ref{tab:perm10_ttests} reports exact paired Student's $t$-tests, and Table~\ref{tab:perm10_seeds} provides the per-seed forensic breakdown of \texttt{P2\_Dendritic\_Full\_32}. Figures~\ref{fig:p2_perm10_acc}--\ref{fig:p2_perm10_lam} visualize learning trajectories, backward transfer, and multi-layer capacity preservation.
+
+\begin{table}[htbp]
+\centering
+\caption{Flagship Benchmark~C: 10-Task Permuted MNIST unified 8-model comparison (\texttt{seeds=[42, 123, 456]}, Mean $\pm$ Std, $235{,}146$ max parameters).}
+\label{tab:perm10_main}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Model} & \textbf{Peak Plast. (\%)} & \textbf{Acc T1 Final (\%)} & \textbf{Final Avg Acc (\%)} & \textbf{BWT (\%)} & \textbf{L2 Flex (\%)} & \textbf{Waves} & \textbf{Surv. (\%)} \\
+\midrule
+\texttt{Model\_A\_Baseline} (Pure PC) & $95.29 \pm 0.62$ & $13.43 \pm 1.56$ & $32.70 \pm 6.79$ & $-69.55 \pm 6.87$ & $100.0 \pm 0.0$ & $0$ & --- \\
+\texttt{Model\_B\_UniformControl} & $18.68 \pm 0.57$ & $96.22 \pm 0.25$ & $18.64 \pm 0.58$ & $-0.04 \pm 0.03$ & $0.0 \pm 0.0$ & $0$ & --- \\
+\texttt{Model\_C\_local\_curvature} (P1 Dense) & $\mathbf{96.43 \pm 0.40}$ & $64.21 \pm 1.02$ & $65.33 \pm 4.53$ & $-34.55 \pm 5.38$ & $35.3 \pm 0.8$ & $0$ & --- \\
+\texttt{Model\_D\_OracleEWC} (Oracle) & $89.87 \pm 1.14$ & $83.26 \pm 3.54$ & $70.79 \pm 1.39$ & $-21.20 \pm 0.41$ & $100.0 \pm 0.0$ & $0$ & --- \\
+\midrule
+\texttt{P2\_TopK\_Fix12} (25\% Top-K) & $67.13 \pm 1.61$ & $38.96 \pm 6.27$ & $26.46 \pm 1.73$ & $-45.20 \pm 3.04$ & $51.6 \pm 5.1$ & $0$ & --- \\
+\texttt{P2\_Dendritic\_Fixed} (No Growth) & $25.18 \pm 2.25$ & $96.01 \pm 0.63$ & $22.25 \pm 2.30$ & $-3.25 \pm 0.97$ & $49.9 \pm 1.8$ & $0$ & --- \\
+\texttt{P2\_Dendritic\_RandomInit\_32} & $90.99 \pm 1.41$ & $66.91 \pm 4.46$ & $40.86 \pm 7.94$ & $-55.70 \pm 7.59$ & $90.9 \pm 1.5$ & $3.3 \pm 1.2$ & $100.0$ \\
+\textbf{\texttt{P2\_Dendritic\_Full\_32} (v3.0)} & $93.42 \pm 0.19$ & $74.94 \pm 9.41$ & $\mathbf{85.42 \pm 3.49}$ & $\mathbf{-8.90 \pm 3.90}$ & $\mathbf{70.1 \pm 2.0}$ & $\mathbf{18.0 \pm 0.0}$ & $\mathbf{100.0}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Paired two-sided Student's $t$-tests ($\mathrm{df}=2$, matched seeds) for \texttt{P2\_Dendritic\_Full\_32} on 10-Task Permuted MNIST.}
+\label{tab:perm10_ttests}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Comparison (\texttt{P2\_Dendritic\_Full\_32} vs.)} & \textbf{Final Avg $\Delta$ (\%)} & \textbf{$t$-stat} & \textbf{$p$-value} & \textbf{BWT $\Delta$ (\%)} & \textbf{$t$-stat} & \textbf{$p$-value} \\
+\midrule
+\texttt{Model\_A\_Baseline} (Pure PC) & $+52.72 \pm 4.92$ & $18.547$ & $\mathbf{0.0029}$ & $+60.66 \pm 4.62$ & $22.757$ & $\mathbf{0.0019}$ \\
+\texttt{Model\_B\_UniformControl} & $+66.77 \pm 3.70$ & $31.264$ & $\mathbf{0.0010}$ & $-8.85 \pm 3.89$ & $-3.945$ & $0.0587$ \\
+\texttt{Model\_C\_local\_curvature} (Phase~1 Dense) & $\mathbf{+20.08 \pm 6.49}$ & $5.361$ & $\mathbf{0.0331}$ & $\mathbf{+25.65 \pm 7.23}$ & $6.147$ & $\mathbf{0.0255}$ \\
+\texttt{Model\_D\_OracleEWC} (Oracle Boundary) & $\mathbf{+14.62 \pm 2.24}$ & $11.297$ & $\mathbf{0.0077}$ & $\mathbf{+12.31 \pm 3.54}$ & $6.024$ & $\mathbf{0.0265}$ \\
+\texttt{P2\_TopK\_Fix12} (Sparsity Mechanism) & $+58.96 \pm 2.55$ & $40.110$ & $\mathbf{0.0006}$ & $+36.30 \pm 1.19$ & $52.913$ & $\mathbf{0.0004}$ \\
+\texttt{P2\_Dendritic\_Fixed} (Neurogenesis Ablation) & $+63.17 \pm 1.23$ & $88.988$ & $\mathbf{0.0001}$ & $-5.64 \pm 3.73$ & $-2.617$ & $0.1202$ \\
+\texttt{P2\_Dendritic\_RandomInit\_32} (Imprinting Abl.) & $\mathbf{+44.56 \pm 6.44}$ & $11.977$ & $\mathbf{0.0069}$ & $\mathbf{+46.81 \pm 5.41}$ & $14.978$ & $\mathbf{0.0044}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Per-seed forensic telemetry for \texttt{P2\_Dendritic\_Full\_32} on 10-Task Permuted MNIST (all 3 seeds executed on Tesla T4, \texttt{allow\_tf32=False}).}
+\label{tab:perm10_seeds}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{ccccccccl}
+\toprule
+\textbf{Seed} & \textbf{Final (\%)} & \textbf{T2--T10 (\%)} & \textbf{Peak (\%)} & \textbf{BWT (\%)} & \textbf{Waves} & \textbf{Max Leak} & \textbf{Key / Ceil Drift} & \textbf{Final Per-Task Accuracies T1--T10 (\%)} \\
+\midrule
+42 & $89.39$ & $91.63$ & $93.44$ & $-4.49$ & $18$ & $0.000134$ & $0.0$ / $0.0$ & \texttt{[69.2, 93.5, 92.1, 92.5, 92.5, 84.5, 91.8, 92.7, 91.9, 93.1]} \\
+123 & $82.86$ & $84.31$ & $93.60$ & $-11.94$ & $18$ & $0.020589$ & $0.0$ / $0.0$ & \texttt{[69.8, 93.0, 91.9, 93.3, 79.3, 92.5, 37.2, 83.8, 94.1, 93.9]} \\
+456 & $84.00$ & $83.80$ & $93.23$ & $-10.25$ & $18$ & $0.000020$ & $0.0$ / $0.0$ & \texttt{[85.8, 91.5, 48.9, 72.4, 75.3, 93.4, 93.1, 93.6, 93.3, 92.7]} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Causal Ablation Proof.}
+The Milestone~4 ablation ladder establishes the necessity of every component of Spring-PC v3.0 with $p < 0.01$:
+\begin{itemize}
+    \item \textbf{Dendritic Gating Without Neurogenesis (\texttt{P2\_Dendritic\_Fixed}):} Locks Task~1 at $96.01 \pm 0.63\%$ with exact $0.0000$ cross-task leakage, proving near-perfect pathway gating, but gates off Tasks~2--10 ($0.0/0.3$ active units, $22.25 \pm 2.30\%$ avg). Adding neurogenesis lifts accuracy by \textbf{$+63.17\%$} ($p=0.0001$).
+    \item \textbf{Neurogenesis Without Imprinting (\texttt{P2\_Dendritic\_RandomInit\_32}):} Reaches $90.99 \pm 1.41\%$ peak plasticity, but because randomly initialized newborns lack zero-floor imprinted keys on birth, they remain open ($\mathrm{floor} > 0$) and bleed across subsequent tasks, stalling awakening at $3.3 \pm 1.2$ waves ($72/36$ awake) and collapsing to $40.86 \pm 7.94\%$ ($\mathrm{BWT} = -55.70\%$). Adding Zero-Shock Local Imprinting delivers \textbf{$+44.56\%$} ($p=0.0069$).
+    \item \textbf{Non-Contextual Top-K Sparsity (\texttt{P2\_TopK\_Fix12}):} Linear projections collide across 10 permutations ($26.46 \pm 1.73\%$); replacing Top-K with dendritic neurogenesis yields \textbf{$+58.96\%$} ($p=0.0006$).
+    \item \textbf{Surpassing Oracle-Boundary EWC (\texttt{Model\_D\_OracleEWC}):} Despite having zero task-boundary knowledge, \texttt{P2\_Dendritic\_Full\_32} beats calibrated Oracle-EWC by \textbf{$+14.62 \pm 2.24\%$} ($p=0.0077$) and cuts BWT by $2.4\times$ ($-8.90\%$ vs.\ $-21.20\%$, $p=0.0265$), while leaving $70.1 \pm 2.0\%$ of \texttt{L2} synapses flexible ($2.0\times$ Phase~1 Dense's $35.3 \pm 0.8\%$).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures_phase2/p2_perm10_accuracy.png}
+\caption{Flagship 10-Task Permuted MNIST (3 seeds, 8 models): average accuracy across tasks seen (left) and Task~1 retention trajectory (right). \texttt{P2\_Dendritic\_Full\_32} (crimson) flattens horizontally across Tasks~4--10 while Phase~1 Dense and Oracle-EWC decline steadily.}
+\label{fig:p2_perm10_acc}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures_phase2/p2_perm10_forgetting.png}
+\caption{Flagship 10-Task Permuted MNIST (3 seeds): accuracy/retention comparison (left, upper whiskers clipped at $100\%$) and Backward Transfer (right), highlighting the clean causal ablation ladder.}
+\label{fig:p2_perm10_fgt}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures_phase2/p2_perm10_lambda.png}
+\caption{10-Task Permuted MNIST precision and capacity dynamics (3 seeds): \texttt{P2\_Dendritic\_Full\_32} preserves $90.5\%$ \texttt{L0}, $98.1\%$ \texttt{L1}, and $70.1\%$ \texttt{L2} flexible synapses ($2.0\times$ Phase~1 Dense's $35.3\%$ \texttt{L2} reserve).}
+\label{fig:p2_perm10_lam}
+\end{figure}
+
+\subsection{Benchmarks A and B: 5-Task Split-MNIST and 5-Task Split-FashionMNIST}
+Tables~\ref{tab:split5_main} and~\ref{tab:fashion5_main} summarize the 3-seed results on the two spatially overlapping continual benchmarks (Task-IL primary, unmasked Class-IL secondary diagnostic), accompanied by Figures~\ref{fig:p2_split5}--\ref{fig:p2_fashion5_fgt}.
+
+\begin{table}[htbp]
+\centering
+\caption{Benchmark~A: 5-Task Split-MNIST (\texttt{seeds=[42, 123, 456]}, Task-IL primary + Class-IL secondary).}
+\label{tab:split5_main}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Model} & \textbf{Peak Plast. (\%)} & \textbf{Acc T1 Final (\%)} & \textbf{Final Avg (\%)} & \textbf{BWT (\%)} & \textbf{Class-IL (\%)} & \textbf{L2 Flex (\%)} & \textbf{Final Awake} \\
+\midrule
+\texttt{Model\_A\_Baseline} & $98.64 \pm 0.64$ & $44.33 \pm 18.62$ & $65.65 \pm 1.54$ & $-41.23 \pm 1.93$ & $19.60 \pm 0.19$ & $100.0$ & $256/128$ \\
+\texttt{Model\_B\_UniformControl} & $62.02 \pm 2.19$ & $99.92 \pm 0.03$ & $60.13 \pm 2.61$ & $-2.36 \pm 0.70$ & $19.98 \pm 0.01$ & $0.0$ & $256/128$ \\
+\texttt{Model\_C\_local\_curvature} & $\mathbf{99.49 \pm 0.09}$ & $99.48 \pm 0.08$ & $\mathbf{96.84 \pm 1.35}$ & $-3.31 \pm 1.66$ & $20.20 \pm 0.78$ & $75.9 \pm 2.1$ & $256/128$ \\
+\texttt{Model\_D\_OracleEWC} & $97.20 \pm 1.74$ & $99.75 \pm 0.17$ & $96.10 \pm 2.27$ & $\mathbf{-1.38 \pm 0.67}$ & $19.27 \pm 1.17$ & $100.0$ & $256/128$ \\
+\midrule
+\textbf{\texttt{P2\_TopK\_Fix12}} & $99.33 \pm 0.12$ & $97.60 \pm 0.71$ & $\mathbf{95.99 \pm 1.21}$ & $-4.17 \pm 1.65$ & $20.05 \pm 0.31$ & $80.5 \pm 1.4$ & $256/128$ ($64/32$ act) \\
+\texttt{P2\_Dendritic\_Full\_64} & $99.11 \pm 0.17$ & $98.58 \pm 0.88$ & $86.46 \pm 9.29$ & $-15.81 \pm 11.56$ & $19.99 \pm 0.20$ & $94.1 \pm 0.7$ & $64/32$ ($0$ waves) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Benchmark~B: 5-Task Split-FashionMNIST (\texttt{seeds=[42, 123, 456]}, Task-IL primary + Class-IL secondary).}
+\label{tab:fashion5_main}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Model} & \textbf{Peak Plast. (\%)} & \textbf{Acc T1 Final (\%)} & \textbf{Final Avg (\%)} & \textbf{BWT (\%)} & \textbf{Class-IL (\%)} & \textbf{L2 Flex (\%)} & \textbf{Final Awake} \\
+\midrule
+\texttt{Model\_A\_Baseline} & $98.83 \pm 0.34$ & $72.62 \pm 20.81$ & $82.49 \pm 5.23$ & $-20.43 \pm 6.27$ & $20.18 \pm 0.21$ & $100.0$ & $256/128$ \\
+\texttt{P1\_Dense\_SpringPC} & $\mathbf{99.12 \pm 0.04}$ & $84.75 \pm 18.16$ & $\mathbf{94.51 \pm 4.54}$ & $\mathbf{-5.77 \pm 5.70}$ & $19.94 \pm 0.01$ & $82.5 \pm 2.0$ & $256/128$ \\
+\texttt{Model\_D\_OracleEWC} & $98.80 \pm 0.16$ & $\mathbf{98.02 \pm 0.51}$ & $92.74 \pm 7.32$ & $-7.57 \pm 9.18$ & $26.20 \pm 3.39$ & $100.0$ & $256/128$ \\
+\midrule
+\textbf{\texttt{P2\_TopK\_Fix12}} & $99.08 \pm 0.08$ & $92.42 \pm 5.05$ & $\mathbf{93.45 \pm 3.88}$ & $-7.04 \pm 4.74$ & $19.94 \pm 0.09$ & $84.9 \pm 1.2$ & $256/128$ ($64/32$ act) \\
+\texttt{P2\_Dendritic\_Full\_64} & $98.78 \pm 0.12$ & $80.33 \pm 19.66$ & $89.30 \pm 8.57$ & $-11.85 \pm 10.65$ & $21.96 \pm 1.40$ & $94.4 \pm 0.5$ & $64/40$ ($0.3$ waves) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+On Split-MNIST, \texttt{P2\_TopK\_Fix12} surpasses \texttt{Model\_A\_Baseline} by $+30.34 \pm 0.65\%$ ($t=81.199$, $p=0.0002$) and \texttt{Model\_B\_UniformControl} by $+35.86 \pm 3.03\%$ ($p=0.0024$), while matching both Phase~1 Dense ($-0.85\%$, $p=0.6250$) and Oracle-EWC ($-0.11\%$, $p=0.9459$) at strict 25\% active width ($64/32$) with $80.5\%$ \texttt{L2} flexibility. On Split-FashionMNIST, \texttt{P2\_TopK\_Fix12} achieves the lowest variance across seeds ($\pm 3.88\%$), outperforms \texttt{Model\_A\_Baseline} by $+10.96 \pm 4.46\%$ (BWT $p=0.0457$), outperforms \texttt{Model\_D\_OracleEWC} ($93.45\%$ vs.\ $92.74\%$, nearly half the std), and slashes Task~1 retention variance by $3.6\times$ relative to Dense ($92.42 \pm 5.05\%$ vs.\ $84.75 \pm 18.16\%$).
+
+Crucially, per-seed telemetry explains why \texttt{P2\_Dendritic\_Full\_64} trails on these two unpermuted splits: all five class pairs occupy overlapping centered 28$\times$28 spatial silhouettes, producing high pixel-space cross-task gate values ($0.89$--$0.91 \gg \tau_{d,0} = 0.18$). Because no pixel-space blackout occurs, \texttt{P2\_Dendritic\_Full\_64} fires $0.0$ waves on Split-MNIST (remaining trapped at $64/32$ width---$1/4$th of Dense's $256/128$ width) and only $1$ wave on a single FashionMNIST seed (\texttt{seed=456}). Tellingly, on that exact seed (\texttt{seed=456}) where one \texttt{L1} wave did trigger, \texttt{P2\_Dendritic\_Full\_64} jumped to \textbf{$96.16\%$} final average accuracy (\texttt{[96.1, 86.3, 99.8, 99.7, 98.9]}), directly evidencing that feature-space rather than pixel-space dendritic gating unlocks neurogenesis for spatially overlapping visual tasks.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures_phase2/p2_split5_accuracy.png}
+\caption{Benchmark~A (5-Task Split-MNIST, 3 seeds): \texttt{P2\_TopK\_Fix12} (gold) tracks Phase~1 Dense and Oracle-EWC at 25\% active width, whereas blackout-only \texttt{P2\_Dendritic\_Full\_64} stays confined to $64/32$ awake units ($0$ waves).}
+\label{fig:p2_split5}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures_phase2/p2_fashion5_accuracy.png}
+\caption{Benchmark~B (5-Task Split-FashionMNIST, 3 seeds): average accuracy (left) and Task~1 retention (right). \texttt{P2\_TopK\_Fix12} achieves the tightest cross-seed variance ($\pm 3.88\%$) and beats calibrated Oracle-EWC.}
+\label{fig:p2_fashion5_acc}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures_phase2/p2_fashion5_forgetting.png}
+\caption{Benchmark~B (5-Task Split-FashionMNIST, 3 seeds): accuracy/retention bars with $[0, 100]$-clipped whiskers (left) and Backward Transfer (right).}
+\label{fig:p2_fashion5_fgt}
+\end{figure}
+
+\subsection{Phase~2 Scientific Exit Gates Scorecard}
+Table~\ref{tab:p2_exit_gates} summarizes all Phase~2 scientific exit gates across the 3-seed Milestone~4 campaign.
+
+\begin{table}[htbp]
+\centering
+\caption{Phase~2 (Spring-PC v3.0) Scientific Exit Gates Scorecard across 3-seed Milestone~4 benchmarks.}
+\label{tab:p2_exit_gates}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{p{3.6cm}p{4.6cm}p{5.8cm}c}
+\toprule
+\textbf{Exit Gate} & \textbf{Target Criterion} & \textbf{Verified 3-Seed Milestone~4 Outcome} & \textbf{Status} \\
+\midrule
+1. Beat Phase~1 Dense (10-Task Permuted) & Significant Final Avg \& BWT gain over Phase~1 Dense ($65.33\%$) & \texttt{P2\_Dendritic\_Full\_32}: $\mathbf{85.42 \pm 3.49\%}$ ($+20.08\%$, $p=0.0331$); BWT $-8.90\%$ ($3.9\times$ less forgetting, $p=0.0255$) & \textbf{PASS} \\
+2. Beat Calibrated Oracle-EWC & Task-boundary-free v3.0 exceeds Oracle-EWC ($70.79\%$) & $\mathbf{+14.62 \pm 2.24\%}$ Final Avg ($t=11.297$, $p=0.0077$); BWT $+12.31\%$ ($p=0.0265$) & \textbf{PASS} \\
+3. Causal Ablations (Growth \& Imprinting) & Full v3.0 $\gg$ Fixed, RandomInit, and Top-K & vs.\ Fixed $+63.17\%$ ($p=0.0001$); vs.\ RandomInit $+44.56\%$ ($p=0.0069$); vs.\ Top-K $+58.96\%$ ($p=0.0006$) & \textbf{PASS} \\
+4. Neurogenesis Health \& Exact Invariants & High survival, clockwork growth, $0.0$ drift, 47/47 tests & $18.0 \pm 0.0$ waves, $\mathbf{100.0\%}$ survival ($972/972$), $0.000000$ key \& ceiling drift, \textbf{47/47} invariants & \textbf{PASS} \\
+5. Capacity Preservation & \texttt{L2} flexible $\gg$ Phase~1 Dense ($35.3\%$) & \texttt{L2} flexible $= \mathbf{70.1 \pm 2.0\%}$ ($2.0\times$ Dense; \texttt{L0} $90.5\%$, \texttt{L1} $98.1\%$) & \textbf{PASS} \\
+6. Shared-Feature Regimes (Split-5 / Fashion-5) & Sparse parity / gain without degradation & \texttt{P2\_TopK\_Fix12}: $95.99\%$ (Split-5, $p=0.946$ vs.\ EWC) \& $93.45\%$ (Fashion-5, beats EWC with $1.9\times$ lower std); Dual-Regime diagnosed & \textbf{PASS} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ==============================================================================
+\section{Scientific Discussion: The Dual-Regime Principle and Limitations}
+\label{sec:discussion}
+
+\subsection{The Dual-Regime Principle of Continual Local Sparsity}
+Synthesizing all three 3-seed benchmarks yields a clear, falsifiable organizing principle for continual local learning:
+\begin{enumerate}
+    \item \textbf{Orthogonal / Domain-Shift Regime (e.g., 10-Task Permuted MNIST):} Input statistics shift sharply across tasks ($\cos \approx 0$). Shared representations collide destructively, causing both dense elastic springs ($65.33\%$), calibrated Oracle-EWC ($70.79\%$), and linear Top-K ($26.46\%$) to degrade monotonically. Here, \textbf{Dendritic Cosine-Prototype Context Gating + Zero-Shock Imprinted Neurogenesis} (\texttt{P2\_Dendritic\_Full\_32}) achieves genuine pathway isolation without task labels, flattening the 10-task learning curve at $85.42 \pm 3.49\%$ and preserving $70.1\%$ of output-head flexibility.
+    \item \textbf{Spatially Overlapping / Shared-Feature Regime (e.g., Split-MNIST, Split-FashionMNIST):} Sequential class splits share common low-level pixel geometry ($\cos \gg 0.18$). Here, pixel-level dendritic gates remain open across tasks ($0.89$--$0.91$), suppressing blackout-triggered recruitment and penalizing models initialized at $25\%$ awake width. Conversely, \textbf{fixed-width sparse feature sharing} (\texttt{P2\_TopK\_Fix12}) allows beneficial cross-task reuse within $25\%$ active pathways, matching or exceeding calibrated Oracle-EWC with substantially lower cross-seed variance.
+\end{enumerate}
+The FashionMNIST \texttt{seed=456} observation---where a single \texttt{L1} wave lifted \texttt{P2\_Dendritic\_Full\_64} from its $0$-wave average ($85.9\%$) to $96.16\%$---bridges the two regimes directly: dendritic context gating belongs not on raw pixels when visual geometry overlaps, but on \textbf{higher-level semantic feature representations} where distinct object classes separate cleanly in cosine space.
+
+\subsection{Honest Limitations and Threats to Validity}
+\begin{enumerate}
+    \item \textbf{Single-Task Shared-Output-Head Dips:} Although \texttt{P2\_Dendritic\_Full\_32} holds $91$--$94\%$ on almost every task across 10 permuted tasks, two individual mid-stream tasks experienced shared-output-head (\texttt{L2} bias/logit) interference (\texttt{seed=123} T7 $37.19\%$; \texttt{seed=456} T3 $48.92\%$). Protecting \texttt{L2} class-bias equilibria or coupling \texttt{L2} columns to upstream dendritic commitment is an immediate target for future refinement.
+    \item \textbf{Pixel-Space Overlap Blindness:} Blackout-only pixel-space dendritic gating does not awaken on spatially aligned class splits (\texttt{Split-MNIST}, \texttt{Split-FashionMNIST}), motivating hierarchical feature-space gating in Phase~3.
+    \item \textbf{Sample Size ($\mathrm{df}=2$):} While paired effects on 10-Task Permuted MNIST are large and statistically significant ($p = 0.0001$--$0.0331$), 3-seed intervals remain wide on high-variance FashionMNIST runs; scaling to 5+ seeds on GPU is straightforward with our resumable Colab harness.
+    \item \textbf{Unmasked Class-IL Without Replay:} Without generative or episodic replay, unmasked single-head Class-IL on Split benchmarks remains near single-task chance ($\approx 20\%$--$26\%$), consistent with all replay-free regularization and routing methods~\cite{kirkpatrick2017ewc,zenke2017si,aljundi2018mas}.
+    \item \textbf{Pre-Allocated Pool Horizon:} The current iso-parameter pool ($256/128$) allocates $32/16 + 9 \times (24/12) = 248/124$ neurons across 10 orthogonal tasks. Scaling to 50--100+ orthogonal tasks requires dynamic tensor expansion or dendritic key recycling/compression.
+\end{enumerate}
+
+\subsection{Phase~2.2 Diagnostic Validation: The Stationary-Coordinate Prerequisite}
+\label{sec:p2_2_addendum}
+A focused follow-up diagnostic (\texttt{Pilots v3.6} and \texttt{v3.6b}, \texttt{seed=42}, $49/49$ invariants passing) evaluated locally self-calibrated per-neuron cosine thresholds ($\tau_{d,i}^{\mathrm{adapt}} = \mathrm{clip}(\mu_{s,i} - \kappa_{\mathrm{margin}}\sqrt{\sigma_{s,i}^2 + 10^{-6}},\, 0.25,\, 0.92)$) and \texttt{L1}-only feature-space dendritic gating on 5-Task Split-MNIST and Split-FashionMNIST, isolating two mechanistic laws that directly shape Phase~3 sequential modeling:
+\begin{enumerate}
+    \item \textbf{Failure Mode \#20A (Commit-Only Threshold Lock):} Updating $\tau_{d,i}^{\mathrm{adapt}}$ prior to commitment creates a self-censoring right-tail ratchet ($\tau_d \to 0.92$) and spurious Task~1 waves. Holding uncommitted neurons at the permissive floor $\tau_{d,\min} = 0.25$ during EMA estimation and locking $\tau_{d,i}^{\mathrm{adapt}}$ permanently \emph{only} at the exact \texttt{committed} transition ($R_i \ge \tau_{\mathrm{lock}}$) eliminates spurious Task~1 waves with exact $0.000000$ locked key and threshold drift.
+    \item \textbf{Failure Mode \#20B (Key-Manifold Desynchronization under Plastic Upstream Drift):} Placing locked \texttt{L1} dendritic cones downstream of a \emph{plastic, ungated} \texttt{L0} trunk (\texttt{P2\_2\_FeatDendritic\_DenseL0}/\texttt{TopKL0}) causes \texttt{L0}'s Task~1 representation to rotate by ${\sim}53^\circ\text{--}59^\circ$ during Task~2 ($\cos(\hat{u}_{T1}^{(T2)}, \hat{u}_{T1}^{(T1)}) = 0.513$ Dense, $0.604$ Top-K), driving Task~1 features outside their own locked \texttt{L1} cones (\texttt{L1} locked same-task gate $\to 0.0000$, self-amputating Task~1 retention to $32.25\%\text{--}55.27\%$).
+    \item \textbf{Pilot v3.6b Stationary-Coordinate Confirmation (\texttt{seed=42}):}
+    \begin{itemize}
+        \item \texttt{P2\_2b\_AdaptivePixel\_L0L1} (immutable pixel coordinates + commit-time $\tau_{d,i}^{\mathrm{adapt}}$) slashed pixel-space cross-task leakage $5.1\times\text{--}5.2\times$ ($0.838 \to 0.161$ Split-MNIST; $0.561 \to 0.111$ Split-FashionMNIST), held \texttt{L0} same-task gates strictly constant ($0.438$ / $0.571$ across all 5 tasks), and broke the $0$-wave deadlock ($3$ and $4$ waves, $100\%$ survival, $0$ spurious Task~1 waves).
+        \item \texttt{P2\_2b\_FrozenTrunk\_FeatL1} (freezing \texttt{L0} after Task~1 as a Phase~3 stationary-embedding proxy, exact $\cos = 1.0000$) eliminated \#20B self-amputation completely (\texttt{L1} same-task gates held identically constant at $0.183$ MNIST and $0.052$ Fashion across Tasks~2--5), restored Task~1 retention to $\mathbf{98.35\%}$ / $\mathbf{97.35\%}$ ($+43\%$ to $+66\%$ over plastic-\texttt{L0}, exceeding \texttt{P1\_Dense\_SpringPC}'s $93.75\%$ on Fashion), lifted Final Avg Acc by $+11\%$ to $+32\%$ ($83.31\%$ / $82.81\%$), and achieved $\mathbf{33.52\%}$ unmasked Class-IL on Split-FashionMNIST ($+13.58\%$ over Dense Spring-PC and $+9.31\%$ over Oracle-EWC) with exact $0.000000$ key and ceiling anchor drift.
+    \end{itemize}
+\end{enumerate}
+Together, Pilots~v3.6/v3.6b establish the \textbf{Stationary-Coordinate Prerequisite}: permanently locked cosine-key dendritic gates require a stationary upstream coordinate frame ($\cos \gtrsim 0.95$), directly dictating Phase~3's use of stationary embeddings beneath dendritic FFN layers.
+
+% ==============================================================================
+\section{Roadmap to Phase~3}
+\label{sec:roadmap}
+
+With Phase~2 (Spring-PC v3.0) closed, verified, and packaged for deterministic GPU execution, the Dual-Regime Principle opens two complementary Phase~3 research horizons:
+\begin{enumerate}
+    \item \textbf{Hierarchical Feature-Space Dendritic PC (Natural Images / Split-CIFAR):} Combine local convolutional or frozen/slowly-adapting early visual extractors with \texttt{DendriticCosGate} + Zero-Shock Neurogenesis strictly at semantic hidden layers (\texttt{L1+}), resolving pixel-space overlap blindness while preserving zero \texttt{autograd} and task-boundary freedom.
+    \item \textbf{Sequential and Language Scaling (\texttt{iPC} \& Memory Compression):} Extend Tri-State Bayesian Elastic Predictive Coding to temporal/sequential token prediction using Incremental Predictive Coding (\texttt{iPC}, $T_{\mathrm{relax}} \approx 1$--$2$ steps per token) and asymmetric mixed-precision tri-state compression (\texttt{fp16} fast weights $W$ / anchors $W_0$ with quantized \texttt{uint8} precision $\Lambda$ and dendritic keys).
+\end{enumerate}
+
+\begin{thebibliography}{9}
+
+\bibitem{rao1999predictive}
+R.~P.~N.~Rao and D.~H.~Ballard.
+\newblock Predictive coding in the visual cortex: A functional interpretation of some extra-classical receptive-field effects.
+\newblock \emph{Nature Neuroscience}, 2(1):79--87, 1999.
+
+\bibitem{whittington2017approximation}
+J.~C.~R.~Whittington and R.~Bogacz.
+\newblock An approximation of the error backpropagation algorithm in a predictive coding network with local Hebbian synaptic plasticity.
+\newblock \emph{Neural Computation}, 29(5):1229--1262, 2017.
+
+\bibitem{millidge2022predictive}
+B.~Millidge, A.~Tschantz, and C.~L.~Buckley.
+\newblock Predictive coding approximates backprop along arbitrary computation graphs.
+\newblock \emph{Neural Computation}, 34(6):1329--1368, 2022.
+
+\bibitem{kirkpatrick2017ewc}
+J.~Kirkpatrick, R.~Pascanu, N.~Rabinowitz, J.~Veness, G.~Desjardins, A.~A.~Rusu, K.~Milan, J.~Quan, T.~Ramalho, A.~Grabska-Barwinska, D.~Hassabis, C.~Clopath, D.~Kumaran, and R.~Hadsell.
+\newblock Overcoming catastrophic forgetting in neural networks.
+\newblock \emph{Proceedings of the National Academy of Sciences (PNAS)}, 114(13):3521--3526, 2017.
+
+\bibitem{zenke2017si}
+F.~Zenke, B.~Poole, and S.~Ganguli.
+\newblock Continual learning through synaptic intelligence.
+\newblock In \emph{Proceedings of the 34th International Conference on Machine Learning (ICML)}, pages 3987--3995, 2017.
+
+\bibitem{aljundi2018mas}
+R.~Aljundi, F.~Babiloni, M.~Elhoseiny, M.~Rohrbach, and T.~Tuytelaars.
+\newblock Memory aware synapses: Learning what (not) to forget.
+\newblock In \emph{Proceedings of the European Conference on Computer Vision (ECCV)}, pages 139--154, 2018.
+
+\bibitem{masse2018xdq}
+N.~Y.~Masse, G.~D.~Grant, and D.~J.~Freedman.
+\newblock Alleviating catastrophic forgetting using context-dependent gating and synaptic stabilization.
+\newblock \emph{Proceedings of the National Academy of Sciences (PNAS)}, 115(44):E10467--E10475, 2018.
+
+\bibitem{iyer2022dendrites}
+A.~Iyer, K.~Grewal, A.~Velu, L.~O.~Souza, J.~Forest, and S.~Ahmad.
+\newblock Avoiding catastrophe: Active dendrites enable multi-task learning in dynamic environments.
+\newblock \emph{Frontiers in Neurorobotics}, 16:846219, 2022.
+
+\end{thebibliography}
+
+\end{document}

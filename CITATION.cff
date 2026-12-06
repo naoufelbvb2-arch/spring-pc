@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+title: "Spring-PC (v2.0–v4.0): Zero-Autograd Tri-State Bayesian Elastic Predictive Coding, Dendritic Neurogenesis, 5-Byte Continual Language Modeling, and Fused Triton GPU Acceleration"
+message: "If you use this software or the Spring-PC technical paper trilogy, please cite it using the metadata below."
+type: software
+version: "4.0.0"
+date-released: "2026-12-06"
+license: MIT
+authors:
+  - name: "[Author Name]"
+keywords:
+  - predictive-coding
+  - continual-learning
+  - catastrophic-forgetting
+  - local-learning
+  - zero-autograd
+  - neurogenesis
+  - dendritic-gating
+  - language-modeling
+  - stochastic-rounding
+  - triton-kernels
+  - bayesian-elastic-synapses
+abstract: >-
+  Spring-PC is a unified, modular, strictly zero-autograd and zero-momentum
+  continual learning framework spanning Tri-State Bayesian Elastic Predictive
+  Coding (v2.0), Dendritic Cosine-Prototype Context Gating and Zero-Shock
+  Local Neurogenesis (v3.0), 5.0-byte/parameter compressed Gauss-Seidel
+  Incremental Predictive Coding Causal Transformers (v4.0), and a 5-tier GPU
+  acceleration stack featuring 0-graph-break torch.compile CUDA Graphs and
+  185.5 GB/s zero-spill 1KB-LUT Triton 5.0 B/param kernels. Verified by 83
+  automated mathematical, AST zero-autograd, compression, CUDA, and Triton
+  invariants.

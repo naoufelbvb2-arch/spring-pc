@@ -1,0 +1,629 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={Spring-PC v2.0 (Phase 1): Tri-State Bayesian Elastic Predictive Coding Networks for Task-Boundary-Free Continual Local Learning},
+    pdfauthor={Spring-PC Research Team}
+}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\inner}[2]{\left\langle #1, #2 \right\rangle}
+
+\title{\textbf{Spring-PC v2.0 (Phase 1): Tri-State Bayesian Elastic Predictive Coding Networks for Task-Boundary-Free Continual Local Learning}}
+\author{Spring-PC Research Engineering Team \\
+\small Phase 1 Technical Specification \& Empirical Verification Report (v2.0)}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Standard artificial neural networks face two coupled structural constraints that impede biologically plausible, lifelong on-device learning: reliance on \emph{Global Backpropagation}, which breaks spatial and temporal locality, and reduction of each synapse to a single scalar weight $W$, which forces rapid task adaptation and long-term retention into direct conflict (\emph{catastrophic forgetting}). We present \textbf{Spring-PC v2.0 (Phase 1)}, a clean, strictly local, zero-\texttt{autograd} Predictive Coding architecture grounded in a single unified Free Energy functional. Each synapse is modeled as a \emph{Tri-State Bayesian Elastic Element} $(W, W_0, \Lambda)$ uniting Hookean spring mechanics with online Laplace/Kalman precision inference. Spring-PC v2.0 introduces six synergistic mechanisms: (i) unconditionally stable Residual Semi-Implicit integration, (ii) Ceiling-Clamped Kalman Consolidation with analytically bounded anchor drift and exact zero ceiling drift, (iii) a strictly task-boundary-free Decaying-Peak Maturity Gate ($G^{\mathrm{mat}}$), (iv) exact 2-layer local Gauss--Newton curvature (\texttt{local\_curvature}) paired with noise-floor stabilized Z-scoring and a Dynamic Capacity Brake, (v) bias-corrected zero-momentum Layerwise RMS equalization with smooth \texttt{SiLU} hidden activations, and (vi) zero-preserving $[0,1]$ input normalization. Verified by 23/23 automated mathematical and AST zero-\texttt{autograd} invariants (including $0.9943$--$0.9985$ offline PC-vs-BP gradient cosine alignment), Spring-PC v2.0 passes all five Phase 1 scientific exit gates across 3-seed controlled comparisons (`A/B/C/D`) with frozen hyperparameters: on 5-Task Split-MNIST (Task-IL), task-boundary-free Model~C achieves \textbf{$96.84 \pm 1.35\%$} final average accuracy (vs.\ $65.65 \pm 1.54\%$ pure PC baseline, $60.13 \pm 2.61\%$ matched-budget uniform control, and $96.10 \pm 2.27\%$ calibrated Oracle-Boundary EWC); on 10-Task Permuted MNIST, Model~C doubles pure PC baseline (\textbf{$65.33 \pm 4.53\%$} vs.\ $32.70 \pm 6.79\%$, paired $t = 9.07$, $\mathrm{df} = 2$), eliminates the plasticity tax (Task-1 peak gap $+0.10\%$, overall peak plasticity $96.43 \pm 0.40\%$ vs.\ $95.29 \pm 0.62\%$), preserves $35.3 \pm 0.8\%$ flexible capacity in the narrowest layer \texttt{L2} after 10 tasks (exceeding the $\ge 15\%$ gate by $2.35\times$), and achieves exact \textbf{$0.000000$} ceiling anchor drift.
+\end{abstract}
+
+% ==============================================================================
+\section{Introduction and Scientific Problem Statement}
+\label{sec:intro}
+
+\subsection{The Stability--Plasticity Dilemma and the Single-Scalar Bottleneck}
+Modern deep learning systems almost universally operate under two coupled assumptions that hinder continual, resource-constrained learning:
+\begin{enumerate}
+    \item \textbf{Single-Scalar Synaptic Compression ($W \in \R$):} A solitary real value must simultaneously respond rapidly to novel input statistics (\emph{plasticity}) and remain invariant to preserve previously acquired representations (\emph{stability}). Under sequential non-stationary task streams, overwriting shared weights induces \emph{catastrophic forgetting}.
+    \item \textbf{Global Backpropagation (BP):} Credit assignment requires synchronized backward propagation of error gradients through the full computation graph, storing intermediate activations across all layers. This violates spatial and temporal locality and complicates streaming on-device learning.
+\end{enumerate}
+
+\textbf{Spring-PC v2.0} breaks both constraints simultaneously by embedding a multi-timescale, tri-state Bayesian elastic memory $(W, W_0, \Lambda)$ directly inside the unified Free Energy functional of a strictly local Predictive Coding (PC) network. Every forward prediction, Phase~A activity relaxation, Phase~B weight update, and selective consolidation step executes strictly under \texttt{torch.no\_grad()} with zero \texttt{autograd} and zero \texttt{torch.optim}.
+
+\subsection{Comparative Justification of Predictive Coding as the Local Engine}
+Before locking the core local learning engine---with long-term extensibility toward sequential modeling and language tasks (Phases 2.5 and 3) explicitly in view---we evaluated three candidate local learning paradigms (Table~\ref{tab:engine_comparison}). Predictive Coding is uniquely suited because it provides directed, multi-layer credit assignment using only adjacent-layer connections while unifying inference and synaptic spring potential under a single scalar Lyapunov energy $F$.
+
+\begin{table}[htbp]
+\centering
+\caption{Architectural comparison of candidate local learning engines for Spring-PC.}
+\label{tab:engine_comparison}
+\begin{tabular}{p{3.3cm}p{5.5cm}p{5.2cm}}
+\toprule
+\textbf{Candidate Engine} & \textbf{Primary Strengths} & \textbf{Adoption Decision} \\
+\midrule
+Pure / 3-Factor Hebbian Learning & 100\% local; naturally compatible with neural sparsity, associative memory, and dormant neurons. & \textbf{Rejected as sole engine:} Lacks directed multi-layer credit assignment; insufficient alone for deep compositional or sequential structure. \\
+Direct Feedback Alignment (DFA) & Parallel direct error projection to every layer without weight transpose. & \textbf{Rejected:} Introduces severe memory bottlenecks ($V \times d$) for large vocabularies and suffers alignment degradation in deep networks. \\
+\textbf{Predictive Coding (PC)} & Energy-based and strictly local; propagates directed prediction errors strictly between adjacent layers; exposes per-layer error energy $\epsilon_l$. & \textbf{Adopted:} Unifies mathematically with elastic spring potential inside a single Free Energy $F$ and extends naturally to generative/sequential modeling. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evolution from Spring-PC v1.1 to v2.0}
+An earlier prototype (Spring-PC v1.1) demonstrated mechanical anchor locking ($\le 7.2 \times 10^{-9}$ stiff drift) and strong selectivity over uniform freezing ($+29.86\%$ on 5-Task Permuted MNIST, $85.85\%$ vs.\ $55.99\%$). However, critical auditing of v1.1 exposed six foundational theoretical and methodological gaps. Spring-PC v2.0 is a clean, from-scratch re-architecture that resolves all six systematically (Table~\ref{tab:v1_vs_v2}).
+
+\begin{table}[htbp]
+\centering
+\caption{Diagnostic evolution from Spring-PC v1.1 to verified Spring-PC v2.0 (Phase 1).}
+\label{tab:v1_vs_v2}
+\begin{tabular}{p{2.7cm}p{4.6cm}p{6.7cm}}
+\toprule
+\textbf{Dimension} & \textbf{Observed v1.1 Limitation} & \textbf{Spring-PC v2.0 Resolution \& Verified Outcome} \\
+\midrule
+Absolute Accuracy \& Plasticity Tax & Model~C trailed Model~A in final average accuracy ($85.85\%$ vs.\ $86.70\%$) and dropped $-1.08\%$ on Task~1 peak ($90.98\%$ vs.\ $92.06\%$). & Decaying-Peak Maturity Gate + Zero-Lag Kalman Consolidation ($\omega=1$ at $\Lambda=0$). Model~C now beats Model~A by \textbf{$+32.64\%$} on Permuted-10 and \textbf{$+31.19\%$} on Split-5 with \textbf{zero plasticity tax} ($+0.10\%$ / $+0.00\%$ T1 peak gap). \\
+Zero-Weight Loophole & Binary participation $|x_l|^\top |h_{l-1}|$ failed to protect near-zero weights keeping downstream units silent. & Replaced with exact 2-layer Gauss--Newton \texttt{local\_curvature}, yielding \textbf{$+6.94\%$} over \texttt{v11\_participation} on Permuted-10 and $9.4\times$ lower T1 standard deviation ($\approx 88\times$ lower variance). \\
+Narrow Layer (\texttt{L2}) Saturation & \texttt{L2} flexibility collapsed from $68.0\%$ (T1) to $20.9\%$ (T5), risking paralysis by 10 tasks. & Dynamic Capacity Brake ($\tau_{z,l}^{\mathrm{eff}}$) + long-horizon peak decay ($\lambda_p$). \texttt{L2} flexibility stabilizes at \textbf{$40.2\%$} (T5) and \textbf{$35.3 \pm 0.8\%$} after 10 tasks. \\
+Input Normalization & Standardization mapped $\approx 81\%$ black MNIST pixels to $-0.4242$ ($h_0^2 = 0.180$), causing false stiffening and forward noise. & Default zero-preserving $x_0 \in [0, 1]$ keeps background pixels strictly $0.0$, eliminating artificial background interference. \\
+Core PC Engine Capacity & Model~A plateaued at $92.63\%$ due to \texttt{Tanh} saturation and $100\times$ \texttt{L0}--\texttt{L2} force scale disparity. & Smooth analytical \texttt{SiLU} + bias-corrected zero-momentum Layerwise RMS lifts single-task Model~A to \textbf{$97.77\%$} ($+5.14\%$). \\
+Experimental Rigor & Single seed (\texttt{seed=42}), 5 tasks only, no Oracle-EWC ceiling, no timing/memory telemetry. & 3 seeds (\texttt{[42, 123, 456]}), 10-Task Permuted + 5-Task Split-MNIST + 4-strategy ablation, calibrated Oracle-EWC (Model~D), 23/23 automated invariants. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Methodological Isolation Decision (Phase 1).}
+Spring-PC v2.0 intentionally maintains a \emph{purely dense} network throughout Phase~1 ($\lambda_{\mathrm{act}} = 0$, no neuron masking). This isolates the pure physics of the Bayesian elastic synapse and allows us to measure the exact residual magnitude of \emph{Dense Forward Interference} before activating Phase~2 sparsity and dormant-neuron routing.
+
+% ==============================================================================
+\section{Bottom-Up Architecture: Cell $\to$ Synapse $\to$ Layer $\to$ Network}
+\label{sec:architecture}
+
+\subsection{Level 1: The Continuous Predictive Coding Cell}
+Unlike classical threshold perceptrons---whose step discontinuities block derivative transport---every unit $i$ in layer $l \in \{1, \dots, L\}$ consists of a coupled pair of continuous scalar nodes:
+\begin{enumerate}
+    \item \textbf{Value / State Node ($x_{l,i} \in \R$):} Stores the continuous pre-activation internal representation adjusted dynamically during Phase~A relaxation to minimize local Free Energy.
+    \item \textbf{Prediction Error Node ($\epsilon_{l,i} \in \R$):} Computes the exact local mismatch between the unit's state and the prediction arriving from layer $l-1$:
+    \begin{equation}
+        \epsilon_{l,i} = x_{l,i} - \mu_{l,i}.
+        \label{eq:local_error}
+    \end{equation}
+\end{enumerate}
+
+Local activation functions $\phi_l$ are assigned cleanly by layer role:
+\begin{itemize}
+    \item \textbf{Input Layer ($l=0$):} Strictly linear, $\phi_0(x_0) = x_0$, $\phi_0'(x_0) = 1$, preserving raw signal fidelity and exact background zeros.
+    \item \textbf{Hidden Layers ($l = 1, \dots, L-1$):} Smooth, non-saturating \texttt{SiLU} ($C^\infty$) with closed-form analytical derivative (zero \texttt{autograd}):
+    \begin{align}
+        h_l &= \phi_l(x_l) = x_l \odot \sigma(x_l), \qquad \sigma(u) = \frac{1}{1 + e^{-u}}, \label{eq:silu} \\
+        \phi_l'(x_l) &= \sigma(x_l) \odot \Bigl(1 + x_l \odot \bigl(1 - \sigma(x_l)\bigr)\Bigr). \label{eq:silu_deriv}
+    \end{align}
+    (\texttt{Tanh} remains available as a configuration option strictly for ablations.)
+    \item \textbf{Output Layer ($l=L$):} Linear raw logits $x_L \in \R^{d_L}$, coupled to supervision $y$ via $p = \mathrm{softmax}(x_L)$.
+\end{itemize}
+
+\subsection{Level 2: The Tri-State Bayesian Elastic Synapse}
+Every synaptic connection from unit $j$ in layer $l-1$ to unit $i$ in layer $l$ (and identically every bias $b_{l,i}$) is a tri-state physical entity:
+\begin{equation}
+    \mathcal{S}_{l,ij} = \bigl(W_{l,ij},\; W_{0,l,ij},\; \Lambda_{W,l,ij}\bigr), \qquad \Lambda_{W,l,ij} \in [0, \Lambda_{\max}].
+    \label{eq:tristate}
+\end{equation}
+Here, $W_{l,ij} \in \R$ is the fast synaptic weight responding immediately to local Hebbian prediction-error forces; $W_{0,l,ij} \in \R$ is the long-term equilibrium anchor; and $\Lambda_{W,l,ij} \ge 0$ is the unified Bayesian precision / mechanical stiffness (unifying v1.1's separate $k$ and $\gamma$ parameters).
+
+\paragraph{Physical--Bayesian Duality.}
+The Hookean elastic potential energy of synapse $(l,ij)$,
+\begin{equation}
+    u_{l,ij}(W_{l,ij}) = \frac{1}{2}\Lambda_{W,l,ij}\bigl(W_{l,ij} - W_{0,l,ij}\bigr)^2,
+    \label{eq:hookean_potential}
+\end{equation}
+is mathematically identical (up to an additive constant) to the negative log-density of an independent Gaussian prior $\mathcal{N}\bigl(W_{0,l,ij},\; \Lambda_{W,l,ij}^{-1}\bigr)$. This duality directly derives online precision consolidation from Bayesian Laplace / Kalman updating rather than ad-hoc heuristics.
+
+\subsection{Level 3: The Spring-PC Layer and Phase 2 Extension Hooks}
+Layer $l$ collects its tri-state parameters into tensors $W_l, W_{0,l}, \Lambda_{W,l} \in \R^{d_l \times d_{l-1}}$ and $b_l, b_{0,l}, \Lambda_{b,l} \in \R^{d_l}$ (all strictly \texttt{requires\_grad=False}). For a mini-batch of size $B$:
+\begin{equation}
+    \mu_l = h_{l-1} W_l^\top + \mathbf{1}_B b_l^\top \in \R^{B \times d_l}, \qquad \epsilon_l = x_l - \mu_l \in \R^{B \times d_l}.
+    \label{eq:layer_pred}
+\end{equation}
+Each layer maintains only four lightweight scalar state variables $(v_l, t, \bar{e}_{l,\mathrm{fast}}, \hat{e}_{l,\mathrm{peak}})$---zero auxiliary weight-sized optimizer matrices. To enable Phase~2 pathway isolation without refactoring \texttt{core/}, both \texttt{SpringPCLayer} and \texttt{RelaxationEngine} accept two optional protocol hooks disabled by default throughout Phase~1: an \texttt{ActivityRegularizer} ($\lambda_{\mathrm{act}} = 0.0$) and a \texttt{NeuronMaskHook} (\texttt{None}).
+
+\subsection{Level 4: Network Topology and Zero-Preserving Input Normalization}
+All Phase~1 benchmarks use the dense 3-transition topology ($L = 3$):
+\[
+\mathrm{Input}\,(d_0 = 784, \text{Linear}) \xrightarrow{\texttt{L0}} \mathrm{Hidden\ 1}\,(d_1 = 256, \text{SiLU}) \xrightarrow{\texttt{L1}} \mathrm{Hidden\ 2}\,(d_2 = 128, \text{SiLU}) \xrightarrow{\texttt{L2}} \mathrm{Output}\,(d_3 = 10, \text{Logits}),
+\]
+comprising exactly $235{,}146$ learnable parameters ($200{,}704 + 256$ in \texttt{L0}; $32{,}768 + 128$ in \texttt{L1}; $1{,}280 + 10$ in \texttt{L2}).
+
+\paragraph{Why Zero-Preserving Normalization ($x_0 \in [0, 1]$) Matters.}
+In MNIST, $80.88\%$ of input pixels are exact zero background. Standardizing inputs via $(x/255 - 0.1307)/0.3081$ maps every black background pixel to $h_{0,j} = -0.4242$ ($h_{0,j}^2 = 0.180$). On Permuted MNIST, this produces two artifacts: (i) background synapses receive nonzero Hebbian/curvature signals and falsely stiffen; (ii) whenever a later task modifies a weight by $\Delta W_{1,ij}$, re-presenting Task~1 injects synthetic forward interference $-0.4242\,\Delta W_{1,ij}$ from every background pixel. Scaling strictly by $x_0 = \text{pixel}/255.0 \in [0, 1]$ preserves $h_{0,j} = 0.0$ across all background pixels, eliminating artificial background crosstalk.
+
+% ==============================================================================
+\section{Mathematical and Physical Formulation}
+\label{sec:math}
+
+\subsection{Unified Free Energy Functional}
+Given a labeled mini-batch $\{(x_{0,n}, y_n)\}_{n=1}^B$, Spring-PC v2.0 minimizes the exact Unified Free Energy:
+\begin{equation}
+    F = \underbrace{\frac{1}{2B}\sum_{l=1}^{L}\norm{x_l - \mu_l}_F^2 + \frac{\beta_{\mathrm{ce}}}{B}\sum_{n=1}^{B}\mathcal{L}_{\mathrm{CE}}(x_{L,n}, y_n)}_{F_{\mathrm{data}}}
+    + \underbrace{\frac{1}{2}\sum_{l=1}^{L}\Bigl(\inner{\Lambda_{W,l}}{(W_l - W_{0,l})^{\odot 2}} + \inner{\Lambda_{b,l}}{(b_l - b_{0,l})^{\odot 2}}\Bigr)}_{U_{\mathrm{spring}}}
+    + \lambda_{\mathrm{act}}\sum_{l=1}^{L-1}\Omega(x_l),
+    \label{eq:free_energy}
+\end{equation}
+where $\inner{A}{B} = \sum_{i,j} A_{ij} B_{ij}$ is the Frobenius inner product, $A^{\odot 2} = A \odot A$, $\beta_{\mathrm{ce}} = 1.0$, and $\lambda_{\mathrm{act}} = 0.0$ throughout Phase~1.
+
+\subsection{Phase A: Synchronous Local Relaxation and Exact Zero-Relaxation Inference}
+To guarantee batch-size-invariant dynamics per sample, Phase~A initializes all value nodes at predictive equilibrium via a single forward pass:
+\begin{equation}
+    x_l^{(0)} = \mu_l^{(0)} = \phi_{l-1}\bigl(x_{l-1}^{(0)}\bigr) W_l^\top + \mathbf{1}_B b_l^\top \implies \epsilon_l^{(0)} = \mathbf{0} \quad \forall l \in \{1, \dots, L\}.
+    \label{eq:forward_init}
+\end{equation}
+Holding synaptic weights fixed, value nodes execute $T_{\mathrm{relax}}$ synchronous local gradient descent steps on $B \cdot F_{\mathrm{data}}$:
+\begin{align}
+    x_l^{(\tau+1)} &= x_l^{(\tau)} + \eta_x \Bigl(-\epsilon_l^{(\tau)} + \bigl(\epsilon_{l+1}^{(\tau)} W_{l+1}\bigr) \odot \phi_l'\bigl(x_l^{(\tau)}\bigr)\Bigr), \qquad l = 1, \dots, L-1, \label{eq:relax_hidden} \\
+    x_L^{(\tau+1)} &= x_L^{(\tau)} + \eta_x \Bigl(-\epsilon_L^{(\tau)} - \beta_{\mathrm{ce}}\bigl(\mathrm{softmax}(x_L^{(\tau)}) - y\bigr)\Bigr), \label{eq:relax_out}
+\end{align}
+where $y \in \{0,1\}^{B \times d_L}$ is the one-hot target and $\eta_x > 0$. Because $x_0$ and $W_1$ remain clamped throughout Phase~A, $\mu_1^{(\tau)} \equiv \mu_1^{(0)}$ identically for all $\tau$, eliminating $T_{\mathrm{relax}}$ redundant $784 \times 256$ matrix multiplications with bit-exact mathematical equivalence. Following step $T_{\mathrm{relax}}$, final activations $h_{l-1}$, predictions $\mu_l$, and errors $\epsilon_l = x_l^{(T_{\mathrm{relax}})} - \mu_l$ are recomputed for exact consistency.
+
+\paragraph{Zero-Relaxation Exact Inference.}
+At test time ($y$ absent), the output force reduces to $-\epsilon_L$. The forward initialization~\eqref{eq:forward_init} satisfies $\epsilon_l = \mathbf{0}$ for all $l$, attaining the exact global minimum $F_{\mathrm{data}} = 0$ immediately with zero relaxation steps.
+
+\subsection{Phase B: Local Hebbian Forces, Layerwise RMS, and Residual Semi-Implicit Step}
+From the converged post-relaxation state, each layer computes its batch-averaged local Hebbian forces:
+\begin{equation}
+    g_{W,l}^{(t)} = -\nabla_{W_l} F_{\mathrm{data}} = \frac{1}{B}\epsilon_l^\top h_{l-1} \in \R^{d_l \times d_{l-1}}, \qquad
+    g_{b,l}^{(t)} = -\nabla_{b_l} F_{\mathrm{data}} = \frac{1}{B}\sum_{n=1}^{B}\epsilon_{l,n} \in \R^{d_l}.
+    \label{eq:hebbian}
+\end{equation}
+To equalize gradient magnitude disparities across depth (Section~\ref{sec:calibration}) without momentum or parameter-sized buffers, each layer tracks a single bias-corrected RMS scalar $v_l^{(t)}$ ($v_l^{(0)} = 0$):
+\begin{align}
+    v_l^{(t)} &= \rho_v v_l^{(t-1)} + (1 - \rho_v)\frac{1}{d_l d_{l-1}}\norm{g_{W,l}^{(t)}}_F^2, \qquad
+    \hat{v}_l^{(t)} = \frac{v_l^{(t)}}{1 - \rho_v^t}, \label{eq:rms_v} \\
+    \tilde{\eta}_{w,l}^{(t)} &= \mathrm{clip}\!\left(\frac{\eta_w}{\sqrt{\hat{v}_l^{(t)}} + \varepsilon_v},\; \eta_{\min},\; \eta_{\max}\right). \label{eq:rms_eta}
+\end{align}
+Because $\tilde{\eta}_{w,l}^{(t)} > 0$ is a single layer-wide scalar, it preserves the exact Free Energy stationary point $\nabla_{W_l} F = 0 \iff g_{W,l} = \Lambda_{W,l} \odot (W_l - W_{0,l})$.
+
+Synaptic weights and biases are updated via \emph{Residual Semi-Implicit Integration}:
+\begin{align}
+    \Delta W_l^{(t)} &= \frac{\tilde{\eta}_{w,l}^{(t)}\Bigl(g_{W,l}^{(t)} - \Lambda_{W,l}^{(t)} \odot \bigl(W_l^{(t)} - W_{0,l}^{(t)}\bigr)\Bigr)}{1 + \tilde{\eta}_{w,l}^{(t)} \Lambda_{W,l}^{(t)}}, \qquad W_l^{(t+1)} = W_l^{(t)} + \Delta W_l^{(t)}, \label{eq:semi_implicit_W} \\
+    \Delta b_l^{(t)} &= \frac{\tilde{\eta}_{w,l}^{(t)}\Bigl(g_{b,l}^{(t)} - \Lambda_{b,l}^{(t)} \odot \bigl(b_l^{(t)} - b_{0,l}^{(t)}\bigr)\Bigr)}{1 + \tilde{\eta}_{w,l}^{(t)} \Lambda_{b,l}^{(t)}}, \qquad b_l^{(t+1)} = b_l^{(t)} + \Delta b_l^{(t)}. \label{eq:semi_implicit_b}
+\end{align}
+
+\begin{proposition}[Unconditional Numerical Stability]
+\label{prop:stability}
+For every $\tilde{\eta}_{w,l}^{(t)} > 0$ and $\Lambda \ge 0$, the update~\eqref{eq:semi_implicit_W}--\eqref{eq:semi_implicit_b} is unconditionally stable with contraction factor $\alpha = (1 + \tilde{\eta}_{w,l}^{(t)} \Lambda)^{-1} \in (0, 1]$, free of oscillation or overshoot for arbitrarily large stiffness $\Lambda$ and step size $\tilde{\eta}_{w,l}^{(t)}$.
+\end{proposition}
+\begin{proof}
+Rewriting $W^{(t+1)} - W_0^{(t)} = (W^{(t)} - W_0^{(t)}) + \Delta W^{(t)}$ directly from~\eqref{eq:semi_implicit_W} yields
+\[
+W^{(t+1)} - W_0^{(t)} = \frac{1}{1 + \tilde{\eta}\Lambda}\bigl(W^{(t)} - W_0^{(t)}\bigr) + \frac{\tilde{\eta}}{1 + \tilde{\eta}\Lambda} g.
+\]
+Since $\tilde{\eta} > 0$ and $\Lambda \ge 0$, the denominator satisfies $1 + \tilde{\eta}\Lambda \ge 1$ strictly. Under zero external force ($g=0$), the displacement decays monotonically without sign reversal ($0 < (1+\tilde{\eta}\Lambda)^{-1} \le 1$); as $\Lambda \to \infty$, $W^{(t+1)} \to W_0^{(t)}$ smoothly; and at $\Lambda = 0$, the rule recovers unconstrained local learning $\Delta W = \tilde{\eta} g$. Writing~\eqref{eq:semi_implicit_W} in residual form also avoids catastrophic floating-point cancellation when $W \approx W_0$ and $\Lambda \gg 1$.
+\end{proof}
+
+\subsection{Ceiling-Clamped Kalman Consolidation}
+Given a proposed non-negative selective precision increment $\Delta \Lambda_l^{(t)} \ge 0$ (Section~\ref{sec:plasticity}), precision is clamped at $\Lambda_{\max}$ and the equilibrium anchor is updated using the \emph{actual} realized precision increment $\delta \Lambda_l^{(t)}$:
+\begin{align}
+    \Lambda_l^{(t+1)} &= \min\bigl(\Lambda_{\max},\; \Lambda_l^{(t)} + \Delta \Lambda_l^{(t)}\bigr), \qquad
+    \delta \Lambda_l^{(t)} = \Lambda_l^{(t+1)} - \Lambda_l^{(t)}, \label{eq:kalman_lam} \\
+    W_{0,l}^{(t+1)} &= W_{0,l}^{(t)} + \omega_l^{(t)} \odot \bigl(W_l^{(t+1)} - W_{0,l}^{(t)}\bigr), \qquad
+    \omega_l^{(t)} = \begin{cases}
+        \dfrac{\delta \Lambda_l^{(t)}}{\Lambda_l^{(t)} + \delta \Lambda_l^{(t)}} & \text{if } \Lambda_l^{(t)} + \delta \Lambda_l^{(t)} > 0, \\[8pt]
+        0 & \text{otherwise.}
+    \end{cases} \label{eq:kalman_w0}
+\end{align}
+Identical updates are applied elementwise to $(b_{0,l}, \Lambda_{b,l})$.
+
+\begin{theorem}[Zero-Lag Plasticity, Bounded Anchor Drift, and Exact Zero Ceiling Drift]
+\label{thm:kalman}
+The Ceiling-Clamped Kalman Consolidation law~\eqref{eq:kalman_lam}--\eqref{eq:kalman_w0} satisfies three analytical guarantees for every weight and bias:
+\begin{enumerate}
+    \item \textbf{Zero-Lag Plasticity:} Whenever a fresh synapse ($\Lambda^{(t)} = 0$) receives its first positive consolidation increment ($\delta \Lambda^{(t)} > 0$), $\omega^{(t)} = 1$, snapping $W_0^{(t+1)} = W^{(t+1)}$ instantaneously with zero backward drag toward random initialization.
+    \item \textbf{Uniformly Bounded Cumulative Drift:} Suppose a synapse attains initial stiffness $\Lambda_1 > 0$ and subsequently experiences arbitrary bounded conflicting forces $|g^{(t)}| \le G$ during future tasks. At quasi-static spring equilibrium $|W^{(t+1)} - W_0^{(t)}| \le G / \Lambda^{(t)}$, total cumulative anchor drift over an arbitrary number of steps satisfies the exact discrete telescoping bound
+    \begin{equation}
+        \bigl|\Delta W_0^{\mathrm{total}}\bigr| \le G \sum_{t} \frac{\delta \Lambda^{(t)}}{\Lambda^{(t)}\Lambda^{(t+1)}}
+        = G \sum_{t} \left(\frac{1}{\Lambda^{(t)}} - \frac{1}{\Lambda^{(t+1)}}\right)
+        = G\left(\frac{1}{\Lambda_1} - \frac{1}{\Lambda_{\max}}\right) < \frac{G}{\Lambda_1}.
+        \label{eq:drift_bound}
+    \end{equation}
+    \item \textbf{Exact Zero Ceiling Drift:} Once $\Lambda^{(t)} = \Lambda_{\max}$, every subsequent step yields $\delta \Lambda^{(t)} = 0 \implies \omega^{(t)} = 0$, locking $W_0^{(t+1)} = W_0^{(t)}$ with exact mathematical drift $0.0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) Substituting $\Lambda^{(t)} = 0$ and $\delta \Lambda^{(t)} > 0$ into~\eqref{eq:kalman_w0} gives $\omega^{(t)} = \delta\Lambda^{(t)} / \delta\Lambda^{(t)} = 1$, so $W_0^{(t+1)} = W_0^{(t)} + (W^{(t+1)} - W_0^{(t)}) = W^{(t+1)}$.
+(2) By~\eqref{eq:kalman_w0} and the triangle inequality, $|W_0^{(t+1)} - W_0^{(t)}| = \frac{\delta\Lambda^{(t)}}{\Lambda^{(t+1)}} |W^{(t+1)} - W_0^{(t)}|$. Under bounded external force $|g^{(t)}| \le G$, the fixed point of~\eqref{eq:semi_implicit_W} satisfies $|W^{(t+1)} - W_0^{(t)}| \le G/\Lambda^{(t)}$. Since $\delta\Lambda^{(t)} = \Lambda^{(t+1)} - \Lambda^{(t)} \ge 0$, each step decomposes exactly as $\frac{\delta\Lambda^{(t)}}{\Lambda^{(t)}\Lambda^{(t+1)}} = \frac{1}{\Lambda^{(t)}} - \frac{1}{\Lambda^{(t+1)}}$. Summing over all updates as $\Lambda^{(t)}$ rises monotonically from $\Lambda_1$ up to at most $\Lambda_{\max}$ telescopes exactly to $G(\Lambda_1^{-1} - \Lambda_{\max}^{-1}) < G/\Lambda_1$ without integral approximation, independent of sequence horizon or number of updates.
+(3) When $\Lambda^{(t)} = \Lambda_{\max}$,~\eqref{eq:kalman_lam} yields $\Lambda^{(t+1)} = \min(\Lambda_{\max}, \Lambda_{\max} + \Delta\Lambda^{(t)}) = \Lambda_{\max}$, hence $\delta\Lambda^{(t)} = 0$, $\omega^{(t)} = 0$, and $W_0^{(t+1)} - W_0^{(t)} = 0.0$ identically.
+\end{proof}
+
+\subsection{Selective Plasticity: Maturity Gate, Z-Score Brake, and Importance Strategies}
+\label{sec:plasticity}
+
+\paragraph{Decaying-Peak Maturity Gate ($G^{\mathrm{mat}}$).}
+To eliminate premature stiffening without any task-boundary signals, layer $l$ measures its scalar batch error energy:
+\begin{equation}
+    e_l^{(t)} = \frac{1}{B \cdot d_l}\norm{\epsilon_l^{(t)}}_F^2.
+    \label{eq:err_energy}
+\end{equation}
+On batch $t=1$, cold-start initialization sets both trackers from the actual first batch:
+\begin{equation}
+    \bar{e}_{l,\mathrm{fast}}^{(1)} = \hat{e}_{l,\mathrm{peak}}^{(1)} = e_l^{(1)} \implies G_l^{\mathrm{mat}}(1) = 0 \quad (\forall\,\tau_m < 1).
+    \label{eq:gate_init}
+\end{equation}
+For all $t \ge 2$, the gate tracks a slowly decaying peak strictly over the smoothed EMA $\bar{e}_{l,\mathrm{fast}}^{(t)}$ (preventing single outlier batches from distorting the peak):
+\begin{align}
+    \bar{e}_{l,\mathrm{fast}}^{(t)} &= (1 - \lambda_f)\bar{e}_{l,\mathrm{fast}}^{(t-1)} + \lambda_f e_l^{(t)}, \label{eq:gate_fast} \\
+    \hat{e}_{l,\mathrm{peak}}^{(t)} &= \max\!\Bigl(\bar{e}_{l,\mathrm{fast}}^{(t)},\; (1 - \lambda_p)\hat{e}_{l,\mathrm{peak}}^{(t-1)}\Bigr), \label{eq:gate_peak} \\
+    G_l^{\mathrm{mat}}(t) &= \max\!\left(0,\; 1 - \frac{\bar{e}_{l,\mathrm{fast}}^{(t)}}{\tau_m \hat{e}_{l,\mathrm{peak}}^{(t)} + \varepsilon}\right) \in [0, 1]. \label{eq:gate_val}
+\end{align}
+When a novel task arrives, $\bar{e}_{l,\mathrm{fast}}^{(t)}$ surges, $\hat{e}_{l,\mathrm{peak}}^{(t)}$ rises to match it, and $G_l^{\mathrm{mat}}$ snaps shut to $0$, preserving full plasticity. Once error drops below fraction $\tau_m = 0.70$ of the entry shock, the gate opens smoothly to consolidate mature representations, and later self-closes via $\lambda_p = 0.0005$ to prevent unbounded accumulation.
+
+\paragraph{Noise-Floor Stabilized Z-Score and Dynamic Capacity Brake.}
+Raw importance scores $S_l^{(t)}$ (computed separately for $W_l$ and $b_l$) are mapped into selective precision increments via:
+\begin{align}
+    \sigma_{\mathrm{eff}}(S) &= \max\bigl(\mathrm{std}(S),\; \kappa_{\mathrm{floor}}\cdot\mathrm{mean}(S) + \varepsilon\bigr), \qquad \kappa_{\mathrm{floor}} = 0.15, \label{eq:sigma_eff} \\
+    Z_l^{(t)} &= \frac{S_l^{(t)} - \mathrm{mean}(S_l^{(t)})}{\sigma_{\mathrm{eff}}(S_l^{(t)})}, \label{eq:zscore} \\
+    \tau_{z,l}^{\mathrm{eff}} &= \tau_{z,0} + c_\tau \cdot \frac{\mathrm{mean}(\Lambda_l^{(t)})}{\Lambda_{\max}}, \label{eq:cap_brake} \\
+    \hat{S}_l^{(t)} &= \tanh\!\Bigl(\mathrm{ReLU}\bigl(Z_l^{(t)} - \tau_{z,l}^{\mathrm{eff}}\bigr)\Bigr) \in [0, 1], \qquad
+    \Delta \Lambda_l^{(t)} = \eta_\Lambda \cdot G_l^{\mathrm{mat}}(t) \cdot \hat{S}_l^{(t)}. \label{eq:delta_lam}
+\end{align}
+The relative floor $\kappa_{\mathrm{floor}} = 0.15$ prevents tiny numerical variance in small vectors (such as the 10 biases of \texttt{L2}) from amplifying into spurious Z-scores, while~\eqref{eq:cap_brake} progressively tightens selectivity as layer saturation rises, preserving a permanent flexible reserve in narrow layers.
+
+\paragraph{Four Pluggable Local Importance Strategies.}
+The architecture isolates importance scoring behind an abstract \texttt{ImportanceStrategy} protocol supporting four strictly local metrics:
+\begin{enumerate}
+    \item \textbf{Exact 2-Layer Local Gauss--Newton Curvature (\texttt{local\_curvature}, v2.0 Primary):} Tracking the exact local quadratic sensitivity of the next layer's Free Energy $\frac{1}{2}\norm{x_{l+1} - W_{l+1}\phi_l(x_l) - b_{l+1}}_F^2$ to weight perturbations $\delta W_{l,ij}$ yields (for hidden layers $l < L$):
+    \begin{align}
+        c_{l,i} &= \norm{W_{l+1, :, i}}_2^2 \in \R_{\ge 0}, \qquad
+        S_{W,l}^{(t)} = \frac{1}{B}\Bigl(\bigl(\phi_l'(x_l)^{\odot 2}\bigr) \odot (\mathbf{1}_B c_l^\top)\Bigr)^\top \bigl(h_{l-1}^{\odot 2}\bigr), \label{eq:curv_w} \\
+        S_{b,l}^{(t)} &= \frac{1}{B}\sum_{n=1}^{B}\bigl(\phi_l'(x_{l,n})^{\odot 2}\bigr) \odot c_l. \label{eq:curv_b}
+    \end{align}
+    For the output layer ($l=L$), with $p = \mathrm{softmax}(x_L)$, the exact Cross-Entropy Hessian diagonal is:
+    \begin{equation}
+        S_{W,L}^{(t)} = \frac{\beta_{\mathrm{ce}}}{B}\bigl(p \odot (1 - p)\bigr)^\top \bigl(h_{L-1}^{\odot 2}\bigr), \qquad
+        S_{b,L}^{(t)} = \frac{\beta_{\mathrm{ce}}}{B}\sum_{n=1}^{B} p_n \odot (1 - p_n).
+        \label{eq:curv_out}
+    \end{equation}
+    Notice that~\eqref{eq:curv_w}--\eqref{eq:curv_out} remain strictly positive even when $W_{l,ij} \approx 0$ (closing the v1.1 zero-weight loophole), remain sharp when training error $\epsilon_l \to 0$ as $G^{\mathrm{mat}}$ opens, and require zero extra state matrices.
+    \item \textbf{Coherent Mechanical Work (\texttt{hookean\_work}):} Inspired by Synaptic Intelligence with exact dimensional matching ($\rho_w^2$ on work matching squared displacement decay $\rho_w$):
+    \begin{align}
+        \mathcal{W}_l^{(t)} &= \rho_w^2 \mathcal{W}_l^{(t-1)} + \max\!\bigl(0,\; g_{W,l}^{(t)} \odot \Delta W_l^{(t)}\bigr), \label{eq:hookean_w} \\
+        \Delta \bar{W}_l^{(t)} &= \rho_w \Delta \bar{W}_l^{(t-1)} + \Delta W_l^{(t)}, \qquad P_l^{(t)} = \rho_w P_l^{(t-1)} + \bigl|\Delta W_l^{(t)}\bigr|, \label{eq:hookean_disp} \\
+        C_l^{(t)} &= \left(\frac{\bigl|\Delta \bar{W}_l^{(t)}\bigr|}{P_l^{(t)} + \varepsilon}\right)^2, \qquad
+        S_{W,l}^{(t)} = C_l^{(t)} \odot \frac{\mathcal{W}_l^{(t)}}{\bigl(\Delta \bar{W}_l^{(t)}\bigr)^{\odot 2} + \xi}. \label{eq:hookean_score}
+    \end{align}
+    Identical equations apply to biases $b_l$.
+    \item \textbf{Local Empirical Fisher (\texttt{local\_ewc\_fisher}):}
+    \begin{equation}
+        S_{W,l}^{(t)} = \frac{1}{B}\bigl(\epsilon_l^{\odot 2}\bigr)^\top\bigl(h_{l-1}^{\odot 2}\bigr), \qquad S_{b,l}^{(t)} = \frac{1}{B}\sum_{n=1}^{B}\epsilon_{l,n}^{\odot 2}.
+        \label{eq:fisher}
+    \end{equation}
+    \item \textbf{v1.1 Binary Participation (\texttt{v11\_participation}):}
+    \begin{equation}
+        S_{W,l}^{(t)} = \frac{1}{B}|x_l|^\top |h_{l-1}|, \qquad S_{b,l}^{(t)} = \frac{1}{B}\sum_{n=1}^{B}|x_{l,n}|.
+        \label{eq:v11_part}
+    \end{equation}
+\end{enumerate}
+
+% ==============================================================================
+\section{Automated Verification Suite and Transparent Calibration Audit}
+\label{sec:calibration}
+
+\subsection{23/23 Automated Invariants and Offline Gradient Alignment}
+Before executing any benchmark, the codebase passes strict static analysis (\texttt{ruff check src tests} and strict \texttt{mypy src}, 0 errors across 33 source files) and \textbf{23/23 automated unit and invariant tests} (\texttt{pytest -v}), enforcing all 12 SSOT invariants:
+\begin{itemize}
+    \item \textbf{Zero-\texttt{autograd} AST \& Runtime Gate:} Static AST inspection confirms zero occurrences of \texttt{.backward}, \texttt{autograd}, \texttt{torch.optim}, or \texttt{requires\_grad=True} across \texttt{core/}, \texttt{plasticity/}, and \texttt{experiments/}, plus isolation of the offline diagnostic oracle (\texttt{diagnostics/gradient\_alignment.py}).
+    \item \textbf{Offline PC-vs-BP Alignment Oracle:} Under the exact default training setup ($T_{\mathrm{relax}} = 15, \eta_x = 0.05, \beta_{\mathrm{ce}} = 1.0$) on a real 128-sample MNIST batch, local PC Hebbian forces align with exact Backprop gradients across all layers down to \texttt{L0}: \texttt{L0} cosine $= \mathbf{0.9973}$ (bias $0.9973$), \texttt{L1} $= \mathbf{0.9959}$ (bias $0.9950$), and \texttt{L2} $= \mathbf{0.9985}$ (bias $0.9994$); CLI validation confirms minimum layer cosine $= \mathbf{0.9943} \gg 0.85$.
+    \item \textbf{Physics \& Plasticity Invariants:} Monotonic Free Energy decrease with \texttt{SiLU}; zero-relaxation inference ($\epsilon_l = 0$); semi-implicit stability at $\Lambda = 10^4, \tilde{\eta}_w = 10.0$; Kalman zero-lag snap, exact $0.0$ ceiling drift, and empirical compliance with Theorem~\ref{thm:kalman} Eq.~\eqref{eq:drift_bound} over 3,000 steps; maturity gate cold-start $G_l^{\mathrm{mat}}(1) = 0$ and shock closure; noise-floor Z-score safety on constant/zero 10-element bias vectors; Hookean $\rho_w^2$ scale invariance; exact finite-difference verification of \texttt{local\_curvature} (including $W_{ij} = 0$); exact Model~B budget/Kalman parity; and bit-exact multi-run determinism.
+\end{itemize}
+
+\subsection{Transparent Engineering Calibration Audit}
+To maintain complete scientific transparency, we document the exact two pre-benchmark calibrations performed prior to Milestone~5---and confirm that \textbf{Model~C's plasticity hyperparameters remained 100\% frozen} throughout all Milestone~5 benchmarks:
+
+\paragraph{(a) Layerwise RMS Scale-Equalization Bounds (Milestone 2).}
+In the initial specification table, provisional RMS clipping bounds were set to $\eta_{\max} = 5.0\,\eta_w = 0.025$ with $\eta_w = 0.005$. Single-task MNIST diagnostics revealed a $100\times$ natural force-scale disparity across layers ($\sqrt{\hat{v}_0} \approx 3.88\times 10^{-5}$ in \texttt{L0}, $\sqrt{\hat{v}_1} \approx 2.34\times 10^{-4}$ in \texttt{L1}, $\sqrt{\hat{v}_2} \approx 3.62\times 10^{-3}$ in \texttt{L2}). Consequently, $\eta_w / \sqrt{\hat{v}_l}$ equals $\approx 128.9$ (\texttt{L0}), $21.4$ (\texttt{L1}), and $1.38$ (\texttt{L2}), so clipping at $\eta_{\max} = 0.025$ saturated all three layers identically and capped Model~A at $82.91\%$. Setting $\eta_w = 0.002, \eta_{\min} = 0.0002, \eta_{\max} = 100.0$ allowed Layerwise RMS to equalize effective step sizes ($\tilde{\eta}_{w} \approx [100.0, 27.8, 0.86]$), lifting 5-epoch Model~A single-task accuracy smoothly to \textbf{$97.77\%$} ($+5.14\%$ above v1.1's $92.63\%$) while preserving exact Free Energy equilibrium.
+
+\paragraph{(b) Model~D (Oracle-Boundary EWC) Calibration Sweep (Step 5.0).}
+In the initial pilot with uncalibrated $\lambda_{\mathrm{ewc}} = 15.0$, dense un-braked curvature accumulation froze \texttt{L2} down to $1.0\%$ flexibility by Task~5 ($58.67\%$ final average accuracy). To ensure Model~D serves as a genuinely strong, non-strawman academic Oracle-EWC baseline rather than an over-stiffened reference, we ran a 12-point logarithmic sweep on 5-Task Permuted MNIST (\texttt{seed=42}) spanning $\lambda_{\mathrm{ewc}} \in [0.0002, 2.0]$ (Table~\ref{tab:model_d_calib}, Figure~\ref{fig:model_d_calib}). Consistent with \texttt{L0}'s $\tilde{\eta}_{w,0} = 100.0$ and $\sqrt{\hat{v}_0} \approx 3.8\times 10^{-5}$, the sweep exhibits a clean interior inverted-U peak at \textbf{$\lambda_{\mathrm{ewc}} = 0.0005$} ($93.47\%$ final average accuracy, $94.98\%$ peak plasticity, $-1.89\%$ BWT). This calibrated value was locked into both multi-seed benchmarks.
+
+\paragraph{(c) Frozen Model~C Hyperparameters.}
+All Model~C plasticity parameters remained strictly frozen at their initial Table~4 values across all Milestone~5 runs without post-hoc tuning: $\Lambda_{\max} = 100.0$, $\eta_\Lambda = 0.5$, $\lambda_f = 0.05$, $\lambda_p = 0.0005$, $\tau_m = 0.70$, $\tau_{z,0} = 1.0$, $c_\tau = 1.5$, $\kappa_{\mathrm{floor}} = 0.15$, $\rho_w = 0.95$, $\xi = 10^{-4}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Step 5.0 Model~D (Oracle-Boundary EWC) 12-point logarithmic calibration sweep on 5-Task Permuted MNIST (\texttt{seed=42}). The exact interior optimum is marked ($\star$).}
+\label{tab:model_d_calib}
+\begin{tabular}{cccccc}
+\toprule
+$\lambda_{\mathrm{ewc}}$ & Peak Plasticity (\%) & Acc T1 Final (\%) & Final Avg Acc (\%) & BWT (\%) & Per-Task Peaks $[T_1 \dots T_5]$ \\
+\midrule
+$0.0002$ & 95.68 & 95.43 & 93.38 & $-2.89$ & $[97.77,\, 96.11,\, 95.62,\, 94.75,\, 94.17]$ \\
+$\mathbf{0.0005}\;(\star)$ & \textbf{94.98} & \textbf{96.20} & \textbf{93.47} & $\mathbf{-1.89}$ & $\mathbf{[97.77,\, 96.84,\, 94.41,\, 93.58,\, 92.29]}$ \\
+$0.001$ & 93.70 & 95.63 & 91.60 & $-2.63$ & $[97.77,\, 96.73,\, 94.82,\, 89.40,\, 89.77]$ \\
+$0.005$ & 91.24 & 96.68 & 89.74 & $-1.87$ & $[97.77,\, 96.01,\, 93.46,\, 83.94,\, 85.00]$ \\
+$0.01$ & 90.03 & 95.57 & 87.89 & $-2.69$ & $[97.77,\, 95.95,\, 91.72,\, 88.02,\, 76.71]$ \\
+$0.02$ & 86.69 & 97.18 & 85.73 & $-1.19$ & $[97.77,\, 95.44,\, 90.23,\, 79.54,\, 70.46]$ \\
+$0.05$ & 84.30 & 97.53 & 83.25 & $-1.32$ & $[97.77,\, 94.87,\, 89.01,\, 76.85,\, 63.01]$ \\
+$0.10$ & 80.97 & 97.64 & 80.14 & $-1.05$ & $[97.77,\, 94.54,\, 85.91,\, 73.96,\, 52.69]$ \\
+$0.25$ & 73.16 & 97.62 & 73.07 & $-0.12$ & $[97.77,\, 94.38,\, 82.74,\, 63.41,\, 27.52]$ \\
+$0.50$ & 69.32 & 97.72 & 69.51 & $+0.24$ & $[97.77,\, 93.94,\, 80.82,\, 54.97,\, 19.10]$ \\
+$1.00$ & 66.53 & 97.76 & 66.55 & $+0.03$ & $[97.77,\, 93.31,\, 78.20,\, 48.82,\, 14.54]$ \\
+$2.00$ & 63.30 & 97.76 & 63.28 & $-0.02$ & $[97.77,\, 92.70,\, 74.90,\, 38.82,\, 12.29]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/model_d_calibration.png}
+\caption{Model~D (Oracle-Boundary EWC) logarithmic $\lambda_{\mathrm{ewc}}$ sweep on 5-Task Permuted MNIST (\texttt{seed=42}). The interior optimum $\lambda_{\mathrm{ewc}} = 0.0005$ achieves $93.47\%$ final average accuracy without collapsing late-task plasticity.}
+\label{fig:model_d_calib}
+\end{figure}
+
+% ==============================================================================
+\section{Experimental Protocol and Multi-Seed Empirical Results}
+\label{sec:experiments}
+
+\subsection{Controlled 4-Model Protocol (\texttt{A / B / C / D}) and Metrics}
+Every benchmark compares four models sharing the identical PC engine, deterministic initialization, data order, and seeds $\texttt{[42, 123, 456]}$ ($5$ epochs/task, batch size $B=128$):
+\begin{itemize}
+    \item \textbf{Model A (\texttt{BaselinePolicy}):} Pure PC ($\Lambda = 0$ permanently), measuring peak plasticity and natural forgetting.
+    \item \textbf{Model C (\texttt{AdaptiveKalmanPolicy}):} Proposed strictly task-boundary-free Spring-PC v2.0 (\texttt{local\_curvature} default).
+    \item \textbf{Model B (\texttt{MatchedBudgetUniformPolicy}):} Scientific control receiving Model~C's exact epoch-end per-layer $\mathrm{mean}(\Lambda_{W,l})$ and $\mathrm{mean}(\Lambda_{b,l})$, computing $\max(0, \bar{\Lambda}_l^{(e)} - \Lambda_{B,l})$ uniformly across all synapses and passing it through the identical Ceiling-Clamped Kalman Consolidation law~\eqref{eq:kalman_lam}--\eqref{eq:kalman_w0}.
+    \item \textbf{Model D (\texttt{OracleBoundaryEWCPolicy}):} Academic boundary-aware reference using the identical PC engine and \texttt{local\_curvature} diagonal Hessian, explicitly notified at task boundaries to accumulate layer-normalized curvature scaled by $\lambda_{\mathrm{ewc}} = 0.0005$ into~\eqref{eq:kalman_lam}--\eqref{eq:kalman_w0}.
+\end{itemize}
+
+From the task accuracy matrix $R \in \R^{T \times T}$ (where $R_{i,j}$ denotes test accuracy on task $j$ after completing task $i$), we compute:
+\begin{equation}
+    \mathrm{Final\_Avg\_Acc} = \frac{1}{T}\sum_{j=0}^{T-1} R_{T-1, j}, \quad
+    \mathrm{Peak\_Plasticity} = \frac{1}{T}\sum_{j=0}^{T-1} R_{j, j}, \quad
+    \mathrm{BWT} = \frac{1}{T-1}\sum_{j=0}^{T-2} \bigl(R_{T-1, j} - R_{j, j}\bigr),
+    \label{eq:metrics}
+\end{equation}
+alongside $\mathrm{Acc\_T1\_final} = R_{T-1,0}$, $\mathrm{Acc\_T1\_peak} = R_{0,0}$, per-layer flexibility ($\Lambda < 0.05\,\Lambda_{\max}$), stiff displacement $|W - W_0|$ ($\Lambda > 0.8\,\Lambda_{\max}$), stiff/ceiling anchor drift, wall-clock seconds, and peak memory. All multi-seed summaries report $\mathrm{Mean} \pm \mathrm{Std}$ (sample standard deviation, $\mathrm{ddof}=1$).
+
+\subsection{Benchmark 1: 5-Task Split-MNIST (\texttt{seeds = [42, 123, 456]})}
+Models train sequentially on five binary tasks $(\{0,1\}, \{2,3\}, \{4,5\}, \{6,7\}, \{8,9\})$ sharing the single 10-way softmax output head \emph{without} task masking during training (preserving strict task-boundary freedom for Model~C). Following EWC/SI continual-learning standards without replay, we report \textbf{Task-Incremental Accuracy} (masked logits per task head at test time) as the primary metric and \textbf{Unmasked Class-IL Accuracy} as a secondary diagnostic (Table~\ref{tab:split5}, Figures~\ref{fig:split5_acc}--\ref{fig:split5_fgt}).
+
+\begin{table}[htbp]
+\centering
+\caption{5-Task Split-MNIST controlled comparison ($\mathrm{Mean} \pm \mathrm{Std}$, seeds \texttt{[42, 123, 456]}). Primary metrics are Task-IL (masked at test time); secondary diagnostic is unmasked Class-IL.}
+\label{tab:split5}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model} & \textbf{T1 Peak (\%)} & \textbf{Peak Plast. (\%)} & \textbf{Acc T1 Final (\%)} & \textbf{Final Avg Acc (\%)} & \textbf{BWT (\%)} & \textbf{Class-IL (\%)} \\
+\midrule
+Model A (Baseline PC) & $99.92 \pm 0.05$ & $98.64 \pm 0.64$ & $44.33 \pm 18.62$ & $65.65 \pm 1.54$ & $-41.23 \pm 1.93$ & $19.60 \pm 0.19$ \\
+\textbf{Model C (Spring-PC v2.0)} & $\mathbf{99.92 \pm 0.05}$ & $\mathbf{99.49 \pm 0.09}$ & $\mathbf{99.48 \pm 0.08}$ & $\mathbf{96.84 \pm 1.35}$ & $\mathbf{-3.31 \pm 1.66}$ & $20.20 \pm 0.78$ \\
+Model B (Uniform Control) & $99.94 \pm 0.03$ & $62.02 \pm 2.19$ & $99.92 \pm 0.03$ & $60.13 \pm 2.61$ & $-2.36 \pm 0.70$ & $19.98 \pm 0.01$ \\
+Model D (Oracle EWC, $5\times10^{-4}$) & $99.92 \pm 0.05$ & $97.20 \pm 1.74$ & $99.75 \pm 0.17$ & $96.10 \pm 2.27$ & $-1.38 \pm 0.67$ & $19.27 \pm 1.17$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Split-MNIST Findings and Maturity Gate Verification.}
+Task-boundary-free Model~C achieves \textbf{$96.84 \pm 1.35\%$} Task-IL final accuracy, outperforming Model~A by a paired margin of \textbf{$+31.19 \pm 2.77\%$} ($t = 19.48, \mathrm{df} = 2$), beating matched-budget Model~B by $+36.71\%$, and \emph{surpassing} calibrated task-boundary-aware Model~D ($96.10 \pm 2.27\%$) by $+0.74\%$ with tighter cross-seed variance and $+2.29\%$ higher peak plasticity ($99.49\%$ vs.\ $97.20\%$). Per-epoch gate telemetry confirms that despite Split-MNIST's shorter epochs ($\approx 94$ batches/epoch), $G^{\mathrm{mat}}$ reliably drops upon every new task shock (epoch-1 means $0.42$--$0.71$) and re-opens cleanly by epoch~5 ($0.77$--$0.999$). Model~C finishes with ample flexible capacity across all layers (\texttt{L0}: $75.1 \pm 0.4\%$, \texttt{L1}: $83.3 \pm 2.4\%$, \texttt{L2}: $75.9 \pm 2.1\%$) and exact $0.000000$ ceiling drift. As expected for all regularization-only methods without replay on a shared 10-way head, unmasked Class-IL accuracy collapses to $\approx 19.3\%$--$20.2\%$ due to output-logit recency bias.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/split5_accuracy.png}
+\caption{5-Task Split-MNIST (Task-IL primary, 3 seeds): Average accuracy across tasks seen (left) and Task~1 retention trajectory (right), with $\mathrm{Mean} \pm \mathrm{Std}$ bands clipped strictly to $[0, 100]$.}
+\label{fig:split5_acc}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/split5_forgetting.png}
+\caption{5-Task Split-MNIST accuracy, Task~1 retention, and Backward Transfer comparison across Models A, C, B, and calibrated Model~D.}
+\label{fig:split5_fgt}
+\end{figure}
+
+\subsection{Benchmark 2: 10-Task Permuted MNIST (\texttt{seeds = [42, 123, 456]})}
+Scaling to 10 sequential pixel permutations applies severe continual interference pressure across 50 total training epochs per seed (Table~\ref{tab:perm10}, Table~\ref{tab:perm10_telemetry}, Figures~\ref{fig:perm10_acc}--\ref{fig:perm10_lam}).
+
+\begin{table}[htbp]
+\centering
+\caption{10-Task Permuted MNIST controlled comparison ($\mathrm{Mean} \pm \mathrm{Std}$, seeds \texttt{[42, 123, 456]}).}
+\label{tab:perm10}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model} & \textbf{T1 Peak (\%)} & \textbf{Peak Plast. (\%)} & \textbf{Acc T1 Final (\%)} & \textbf{Final Avg Acc (\%)} & \textbf{BWT (\%)} \\
+\midrule
+Model A (Baseline PC) & $97.64 \pm 0.33$ & $95.29 \pm 0.62$ & $13.43 \pm 1.56$ & $32.70 \pm 6.79$ & $-69.55 \pm 6.87$ \\
+\textbf{Model C (Spring-PC v2.0)} & $\mathbf{97.74 \pm 0.04}$ & $\mathbf{96.43 \pm 0.40}$ & $\mathbf{64.21 \pm 1.02}$ & $\mathbf{65.33 \pm 4.53}$ & $\mathbf{-34.55 \pm 5.38}$ \\
+Model B (Uniform Control) & $96.22 \pm 0.26$ & $18.68 \pm 0.57$ & $96.22 \pm 0.25$ & $18.64 \pm 0.58$ & $-0.04 \pm 0.03$ \\
+Model D (Oracle EWC, $5\times10^{-4}$) & $97.64 \pm 0.33$ & $89.87 \pm 1.14$ & $83.26 \pm 3.54$ & $70.79 \pm 1.39$ & $-21.20 \pm 0.41$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{10-Task Permuted MNIST final per-layer precision saturation and anchor drift telemetry for Model~C (\texttt{local\_curvature}, seeds \texttt{[42, 123, 456]}).}
+\label{tab:perm10_telemetry}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{cccccccc}
+\toprule
+\textbf{Layer} & \textbf{Mean $\Lambda_W$} & \textbf{Flexible ($<5\%$)} & \textbf{Stiff ($>80\%$)} & \textbf{Ceiling ($=100$)} & \textbf{Stiff $|W-W_0|$} & \textbf{Stiff $W_0$ Drift} & \textbf{Ceiling $W_0$ Drift} \\
+\midrule
+\texttt{L0} & $51.76 \pm 0.24$ & $35.9 \pm 0.2\%$ & $46.2 \pm 0.4\%$ & $43.9 \pm 0.5\%$ & $0.00000 \pm 0.00000$ & $0.000000 \pm 0.000000$ & $\mathbf{0.000000 \pm 0.000000}$ \\
+\texttt{L1} & $23.27 \pm 1.91$ & $70.5 \pm 2.3\%$ & $20.7 \pm 1.7\%$ & $19.8 \pm 1.7\%$ & $0.00000 \pm 0.00000$ & $0.000000 \pm 0.000000$ & $\mathbf{0.000000 \pm 0.000000}$ \\
+\texttt{L2} & $43.64 \pm 0.44$ & $\mathbf{35.3 \pm 0.8\%}$ & $35.3 \pm 0.3\%$ & $32.9 \pm 0.0\%$ & $0.00008 \pm 0.00000$ & $0.000000 \pm 0.000000$ & $\mathbf{0.000000 \pm 0.000000}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{10-Task Permuted MNIST Findings.}
+Model~C doubles the pure PC baseline (\textbf{$65.33 \pm 4.53\%$} vs.\ $32.70 \pm 6.79\%$; paired difference \textbf{$+32.64 \pm 6.23\%$}, $t = 9.07, \mathrm{df} = 2$) while raising Task~1 retention by $+50.78\%$ ($64.21\%$ vs.\ $13.43\%$) and maintaining higher peak plasticity than unconstrained Model~A ($96.43\%$ vs.\ $95.29\%$; Task-1 peak gap $+0.10\%$). Against matched-budget Model~B (identical layer precision budgets $\texttt{L0}=51.76$, $\texttt{L1}=23.27$, $\texttt{L2}=43.64$), Model~C wins by $+46.69\%$ in final accuracy and $+77.75\%$ in peak plasticity, proving that spatial selectivity---not uniform slowdown---drives retention. Relative to calibrated task-boundary-aware Model~D ($70.79 \pm 1.39\%$), task-boundary-free Model~C closes within $5.46\%$ while preserving $+6.56\%$ higher peak plasticity ($96.43\%$ vs.\ $89.87\%$). Crucially, the Dynamic Capacity Brake holds \texttt{L2} flexibility at \textbf{$35.3 \pm 0.8\%$} after 10 tasks ($2.35\times$ above the $15\%$ exit gate) with exact $0.000000$ ceiling anchor drift.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/perm10_accuracy.png}
+\caption{10-Task Permuted MNIST (3 seeds): Average accuracy across tasks seen (left) and Task~1 retention trajectory (right). Model~C doubles Model~A, crushes matched-budget Model~B, and closely tracks calibrated Oracle-EWC Model~D without any task boundaries.}
+\label{fig:perm10_acc}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/perm10_lambda.png}
+\caption{10-Task Permuted MNIST precision evolution for Model~C (\texttt{local\_curvature}): per-layer mean $\Lambda_W$ (left) and remaining flexible synapses (right). Layer \texttt{L2} flattens asymptotically at $35.3 \pm 0.8\%$, well above the $15\%$ scientific exit gate.}
+\label{fig:perm10_lam}
+\end{figure}
+
+\subsection{Benchmark 3: Importance Strategy Ablation (10-Task Permuted MNIST)}
+Holding the v2.0 PC engine, maturity gate, Z-score capacity brake, and Kalman consolidation law strictly identical across seeds \texttt{[42, 123, 456]}, we ablated all four local importance strategies (Table~\ref{tab:ablation}, Figures~\ref{fig:ablation_fgt}--\ref{fig:ablation_lam}).
+
+\begin{table}[htbp]
+\centering
+\caption{Importance strategy ablation for Model~C on 10-Task Permuted MNIST ($\mathrm{Mean} \pm \mathrm{Std}$, seeds \texttt{[42, 123, 456]}).}
+\label{tab:ablation}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Strategy (Model C)} & \textbf{Peak Plast. (\%)} & \textbf{Acc T1 Final (\%)} & \textbf{Final Avg Acc (\%)} & \textbf{BWT (\%)} & \textbf{L0/L1/L2 Flex (\%)} & \textbf{Ceil. Drift} \\
+\midrule
+\textbf{\texttt{local\_curvature} (v2.0)} & $\mathbf{96.43 \pm 0.40}$ & $64.21 \pm 1.02$ & $\mathbf{65.33 \pm 4.53}$ & $-34.55 \pm 5.38$ & $35.9 / 70.5 / 35.3$ & $\mathbf{0.000000}$ \\
+\texttt{v11\_participation} (v1.1) & $95.97 \pm 0.07$ & $62.60 \pm 9.55$ & $58.39 \pm 3.25$ & $-41.76 \pm 3.57$ & $28.0 / 52.7 / 48.8$ & $0.000000$ \\
+\texttt{hookean\_work} & $60.92 \pm 10.49$ & $92.41 \pm 0.38$ & $47.46 \pm 5.80$ & $-14.95 \pm 5.54$ & $99.9 / 10.4 / 4.5$ & $0.000000$ \\
+\texttt{local\_ewc\_fisher} & $74.59 \pm 3.24$ & $76.56 \pm 4.01$ & $44.33 \pm 5.30$ & $-33.62 \pm 2.35$ & $27.4 / 47.2 / 31.1$ & $0.000000$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Mechanistic Analysis of Strategy Trajectories.}
+\begin{itemize}
+    \item \textbf{\texttt{local\_curvature}} ranks first in both final average accuracy ($65.33\%$) and peak plasticity ($96.43\%$), reproducing bit-exact results from Benchmark~2. Compared to \texttt{v11\_participation} on the identical v2.0 engine, closing the zero-weight loophole adds $+6.94\%$ final accuracy, $+7.21\%$ BWT, and achieves $9.4\times$ lower Task~1 retention standard deviation ($\pm 1.02\%$ vs.\ $\pm 9.55\%$, i.e., $\approx 88\times$ lower variance).
+    \item \textbf{\texttt{hookean\_work}} ($47.46\%$) exhibits stark cross-layer imbalance: because \texttt{L2} carries $100\times$ larger raw forces $g_{W}$ than \texttt{L0}, mechanical work concentrates in \texttt{L1}/\texttt{L2}, collapsing \texttt{L2} flexibility to $4.5 \pm 0.9\%$ (while \texttt{L0} remains $99.9\%$ flexible), freezing late-task plasticity ($60.92\%$) even though Task~1 stays locked at $92.41\%$.
+    \item \textbf{\texttt{local\_ewc\_fisher}} ($44.33\%$) underperforms because empirical Fisher squares prediction errors $\epsilon_l^{\odot 2}$ precisely when the maturity gate $G^{\mathrm{mat}}$ opens ($\epsilon_l \to 0$), biasing consolidation toward residual outlier noise rather than decision-boundary curvature.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/ablation_forgetting.png}
+\caption{Importance strategy ablation on 10-Task Permuted MNIST (3 seeds): accuracy/retention (left) and Backward Transfer (right).}
+\label{fig:ablation_fgt}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/ablation_lambda.png}
+\caption{Importance strategy ablation precision dynamics (10 tasks, 3 seeds): per-layer mean $\Lambda_W$ (left) and remaining flexible synapses (right). Note \texttt{hookean\_work}'s collapse of \texttt{L1}/\texttt{L2} below the $15\%$ gate versus \texttt{local\_curvature}'s balanced multi-layer reserve.}
+\label{fig:ablation_lam}
+\end{figure}
+
+\subsection{Phase 1 Scientific Exit Gates Scorecard and Resource Footprint}
+Table~\ref{tab:exit_gates} confirms 5/5 scientific exit gates passed with large margins.
+
+\begin{table}[htbp]
+\centering
+\caption{Verification scorecard against all five Phase 1 Scientific Exit Gates (SSOT Section 5.4).}
+\label{tab:exit_gates}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{p{3.6cm}p{4.8cm}p{5.5cm}c}
+\toprule
+\textbf{Exit Gate} & \textbf{Required Criterion} & \textbf{Verified Multi-Seed Result} & \textbf{Status} \\
+\midrule
+1. Absolute Accuracy Barrier & Model~C $>$ Model~A statistically in \texttt{Final\_Avg\_Acc} on both benchmarks & Permuted-10: $+32.64 \pm 6.23\%$ ($t=9.07$); Split-5: $+31.19 \pm 2.77\%$ ($t=19.48$) & \textbf{PASS} \\
+2. Zero Plasticity Tax & T1 peak gap $\le 0.5\%$ vs.\ Model~A; Model~A peak $> 92.63\%$ & Permuted-10 T1 gap: $+0.10\%$ (Model~A $97.64\%$); Split-5 T1 gap: $+0.00\%$ & \textbf{PASS} \\
+3. Uniform Control Dominance & Model~C $\gg$ Model~B in \texttt{Final\_Avg\_Acc} \& \texttt{Peak\_Plasticity} & Permuted-10: $+46.69\%$ / $+77.75\%$; Split-5: $+36.71\%$ / $+37.47\%$ & \textbf{PASS} \\
+4. Oracle Ceiling Gap & Quantify Model~C vs.\ calibrated Model~D ($\lambda_{\mathrm{ewc}} = 5\times10^{-4}$) & Permuted-10: $-5.46\%$ ($+6.56\%$ peak); Split-5: $+0.74\%$ ($+2.29\%$ peak) & \textbf{PASS} \\
+5. Capacity \& Anchor Stability & \texttt{L2} flexible $\ge 15\%$ after 10 tasks; exact $0.0$ ceiling drift & \texttt{L2} flexible $= \mathbf{35.3 \pm 0.8\%}$ ($2.35\times$ gate); ceiling drift $= \mathbf{0.000000}$ & \textbf{PASS} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Computational and Memory Footprint Analysis.}
+All benchmarks executed on CPU-only hardware (14 logical cores, 15.52~GB RAM, PyTorch 2.12.0+cpu). Separating model parameter footprint from process-wide RSS is essential:
+\begin{itemize}
+    \item \textbf{Tri-State Parameter Memory:} Exactly \textbf{$2.69\text{ MB}$} ($235{,}146$ parameters $\times 3$ states $(W, W_0, \Lambda) \times 4$ bytes in \texttt{float32}), identical across Models A, B, C, and D with zero optimizer-matrix overhead.
+    \item \textbf{Process RSS Peak:} $869.5 \pm 100.3\text{ MB}$ on 5-Task Split-MNIST and $3{,}486.7 \pm 822.4\text{ MB}$ on 10-Task Permuted MNIST. This RSS footprint is overwhelmingly dominated by pre-materializing all 10 full permuted MNIST tensors ($10 \times 70{,}000 \times 784 \times 4\text{ B} \approx 2.2\text{ GB}$ plus Python/PyTorch runtime allocations) in RAM for deterministic indexing---not by Spring-PC network state.
+    \item \textbf{Wall-Clock Cost:} Model~C averaged $3.33 \pm 1.38\text{ s/epoch}$ ($83.9 \pm 34.8\text{ s/seed}$) on 5-Task Split-MNIST and $17.87 \pm 7.08\text{ s/epoch}$ ($898.3 \pm 356.0\text{ s/seed}$) on 10-Task Permuted MNIST (compared to $2.47\text{ s/ep}$ and $13.12\text{ s/ep}$ for pure PC Model~A).
+\end{itemize}
+
+% ==============================================================================
+\section{Scientific Discussion: Quantitative Proof of Dense Forward Interference and Limitations}
+\label{sec:discussion}
+
+\subsection{Proving That Residual Forgetting Is Dense Forward Interference}
+A central scientific question left open by prior weight-regularization studies is whether residual forgetting under long task horizons stems from \emph{imperfect synaptic locking} (anchor drift) or from \emph{architectural crosstalk}. Our Phase~1 telemetry resolves this unambiguously on 10-Task Permuted MNIST (Table~\ref{tab:perm10_telemetry}):
+\begin{itemize}
+    \item Every ceiling-locked synapse across \texttt{L0}, \texttt{L1}, and \texttt{L2} experiences \textbf{exact $0.000000$ anchor drift}.
+    \item Stiff synapses ($\Lambda > 0.8\,\Lambda_{\max}$) exhibit mean displacement $|W - W_0| \le 0.00008$ and mean anchor drift $0.000000$.
+    \item Yet Model~C still records $\mathrm{BWT} = -34.55 \pm 5.38\%$ over 10 dense permuted tasks.
+\end{itemize}
+Because consolidated synapses did \emph{not} move, the residual $-34.55\%$ degradation cannot arise from mechanical spring failure. Instead, it is \textbf{Dense Forward Interference}: because Phase~1 intentionally keeps all hidden units densely active ($\lambda_{\mathrm{act}} = 0$), the $35.3\%$--$70.5\%$ remaining flexible synapses adapt freely to Tasks 2--10 and inject additive perturbation currents into the exact same dense hidden neurons relied upon by Task~1 during forward inference. This quantitative diagnosis provides direct, falsifiable motivation for Phase~2 pathway isolation.
+
+\subsection{Limitations and Threats to Validity}
+\begin{enumerate}
+    \item \textbf{Benchmark Scale:} Phase~1 evaluates dense MLPs on MNIST-scale continual benchmarks (Permuted-10 and Split-5). Extension to convolutional/residual visual streams (CIFAR-100) and sequential token streams remains future work.
+    \item \textbf{Seed Sample Size:} Multi-seed benchmarks report 3 independent seeds (\texttt{[42, 123, 456]}). While paired effect sizes against Model~A are large ($t = 9.07$ and $t = 19.48$), expanding to 5+ seeds would further narrow confidence intervals on 10-task variance.
+    \item \textbf{Unmasked Class-IL Collapse Without Replay:} Like EWC and SI, pure synaptic regularization without generative or episodic replay cannot resolve single-head output recency bias on unmasked Class-IL Split-MNIST ($\approx 20\%$ accuracy).
+    \item \textbf{Relaxation Wall-Clock Cost:} Running $T_{\mathrm{relax}} = 15$ sequential synchronous iterations incurs $\approx 15\times$ the inner-loop forward/backward matmul latency of single-pass backprop on CPU (mitigated partially by exact $\mu_1^{(0)}$ caching).
+    \item \textbf{Dense Capacity Scaling:} Although \texttt{L2} retains $35.3\%$ flexible synapses after 10 tasks, dense representations fundamentally limit total non-interfering task capacity without sparse subnetwork allocation.
+\end{enumerate}
+
+% ==============================================================================
+\section{Roadmap to Phases 2 and 3}
+\label{sec:roadmap}
+
+With all five Phase~1 scientific exit gates verified and the core physics frozen, subsequent phases plug directly into the existing \texttt{spring\_pc\_v2} extension protocols with zero refactoring of \texttt{core/}:
+\begin{itemize}
+    \item \textbf{Phase 2 (\textbf{Spring-PC v3.0}: Smooth Homeostatic Sparsity, Dormant Neurons, and Zero-Shock Local Imprinting):} Plug smooth $C^1$ homeostatic sparse activation (\texttt{H-SpAct}) with conservative neuron rigidity and constant-$k$ homeostasis directly into \texttt{ActivationFn}---explicitly avoiding naive proximal $L_1$ activity penalties on $x_l$, which induce a ghost weight-decay bias through $\epsilon_l = x_l - \mu_l$. Pair this with active-subspace normalization, triple-guard dormant neuron awakening, and Zero-Shock Local Imprinting via \texttt{NeuronMaskHook} (zero refactoring of \texttt{core/}), evaluated on iso-parameter 5-Task Split-MNIST, 5-Task Split-FashionMNIST, and 10-Task Permuted MNIST.
+    \item \textbf{Phase 2.5 (Sequential Micro-Validation):} Validate directed error transport across temporal context on character-level next-token prediction using Incremental Predictive Coding (\texttt{iPC}).
+    \item \textbf{Phase 3 (Language Scaling and Asymmetric Memory Compression):} Scale to \texttt{iPC}-compatible context blocks ($T_{\mathrm{relax}} \approx 1$--$2$), address deep-network stability, and compress the tri-state synapse $(W, W_0, \Lambda)$ via asymmetric mixed precision (\texttt{fp16}/\texttt{uint8}).
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{rao1999predictive}
+R.~P.~N.~Rao and D.~H.~Ballard.
+\newblock Predictive coding in the visual cortex: A functional interpretation of some extra-classical receptive-field effects.
+\newblock \emph{Nature Neuroscience}, 2(1):79--87, 1999.
+
+\bibitem{whittington2017approximation}
+J.~C.~R.~Whittington and R.~Bogacz.
+\newblock An approximation of the error backpropagation algorithm in a predictive coding network with local Hebbian synaptic plasticity.
+\newblock \emph{Neural Computation}, 29(5):1229--1262, 2017.
+
+\bibitem{millidge2022predictive}
+B.~Millidge, A.~Tschantz, and C.~L.~Buckley.
+\newblock Predictive coding approximates backprop along arbitrary computation graphs.
+\newblock \emph{Neural Computation}, 34(6):1329--1368, 2022.
+
+\bibitem{kirkpatrick2017ewc}
+J.~Kirkpatrick, R.~Pascanu, N.~Rabinowitz, J.~Veness, G.~Desjardins, A.~A.~Rusu, K.~Milan, J.~Quan, T.~Ramalho, A.~Grabska-Barwinska, D.~Hassabis, C.~Clopath, D.~Kumaran, and R.~Hadsell.
+\newblock Overcoming catastrophic forgetting in neural networks.
+\newblock \emph{Proceedings of the National Academy of Sciences (PNAS)}, 114(13):3521--3526, 2017.
+
+\bibitem{zenke2017si}
+F.~Zenke, B.~Poole, and S.~Ganguli.
+\newblock Continual learning through synaptic intelligence.
+\newblock In \emph{Proceedings of the 34th International Conference on Machine Learning (ICML)}, pages 3987--3995, 2017.
+
+\bibitem{aljundi2018mas}
+R.~Aljundi, F.~Babiloni, M.~Elhoseiny, M.~Rohrbach, and T.~Tuytelaars.
+\newblock Memory aware synapses: Learning what (not) to forget.
+\newblock In \emph{Proceedings of the European Conference on Computer Vision (ECCV)}, pages 139--154, 2018.
+
+\end{thebibliography}
+
+\end{document}

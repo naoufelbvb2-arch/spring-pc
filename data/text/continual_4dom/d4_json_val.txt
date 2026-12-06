@@ -1,0 +1,1890 @@
+{
+  "id": 1599,
+  "category": "ledger",
+  "status": "queued",
+  "region": "us-east",
+  "ok": true,
+  "note": "run-47",
+  "expr": "18 - 16 = 2",
+  "metrics": {
+    "score": 0.311,
+    "latency_ms": 155.6,
+    "count": 43,
+    "delta": -3.04
+  },
+  "tags": [
+    "prod",
+    "alpha",
+    "elastic"
+  ]
+}
+{"id": 1600, "category": "inventory", "status": "active", "region": "us-west", "ok": false, "note": "run-48", "expr": "40 * 81 = 3240", "metrics": {"score": 0.156, "latency_ms": 4.9, "count": 14, "delta": 1.98}, "tags": ["elastic", "causal"]}
+{
+  "id": 1601,
+  "category": "ledger",
+  "status": "pending",
+  "region": "eu-central",
+  "ok": false,
+  "note": "run-49",
+  "expr": "65 + 68 = 133",
+  "metrics": {
+    "score": 0.513,
+    "latency_ms": 180.8,
+    "count": 422,
+    "delta": -0.16
+  },
+  "tags": [
+    "stream",
+    "low-mem",
+    "batch"
+  ]
+}
+{"id": 1602, "category": "sensor", "status": "queued", "region": "ca-central", "ok": true, "note": "run-50", "expr": "33 + 14 = 47", "metrics": {"score": 0.112, "latency_ms": 60.3, "count": 7, "delta": 3.48}, "tags": ["cpu", "low-mem"]}
+{
+  "id": 1603,
+  "category": "telemetry",
+  "status": "queued",
+  "region": "ap-south",
+  "ok": false,
+  "note": "run-51",
+  "expr": "57 + 11 = 68",
+  "metrics": {
+    "score": 0.24,
+    "latency_ms": 160.4,
+    "count": 113,
+    "delta": -1.66
+  },
+  "tags": [
+    "alpha",
+    "cached",
+    "cpu",
+    "elastic"
+  ]
+}
+{"id": 1604, "category": "audit", "status": "pending", "region": "us-west", "ok": false, "note": null, "expr": "66 - 31 = 35", "metrics": {"score": 0.313, "latency_ms": 40.0, "count": 496, "delta": -0.06}, "tags": ["local", "causal", "cpu", "elastic"]}
+{
+  "id": 1605,
+  "category": "sensor",
+  "status": "pending",
+  "region": "ap-south",
+  "ok": true,
+  "note": "run-53",
+  "expr": "8 * 41 = 328",
+  "metrics": {
+    "score": 0.232,
+    "latency_ms": 35.5,
+    "count": 370,
+    "delta": -1.33
+  },
+  "tags": [
+    "batch",
+    "cpu",
+    "causal",
+    "sparse"
+  ]
+}
+{"id": 1606, "category": "ledger", "status": "verified", "region": "ap-south", "ok": true, "note": null, "expr": "72 * 35 = 2520", "metrics": {"score": 0.674, "latency_ms": 94.3, "count": 324, "delta": -3.88}, "tags": ["beta", "sparse", "causal"]}
+{
+  "id": 1607,
+  "category": "schedule",
+  "status": "archived",
+  "region": "us-east",
+  "ok": true,
+  "note": "run-55",
+  "expr": "79 * 55 = 4345",
+  "metrics": {
+    "score": 0.142,
+    "latency_ms": 149.4,
+    "count": 289,
+    "delta": -3.54
+  },
+  "tags": [
+    "batch",
+    "local",
+    "elastic",
+    "low-mem"
+  ]
+}
+{"id": 1608, "category": "inventory", "status": "queued", "region": "us-east", "ok": false, "note": null, "expr": "2 * 88 = 176", "metrics": {"score": 0.61, "latency_ms": 100.4, "count": 434, "delta": -4.33}, "tags": ["cpu", "batch", "beta"]}
+{
+  "id": 1609,
+  "category": "ledger",
+  "status": "archived",
+  "region": "us-west",
+  "ok": false,
+  "note": "run-57",
+  "expr": "75 + 65 = 140",
+  "metrics": {
+    "score": 0.498,
+    "latency_ms": 27.6,
+    "count": 219,
+    "delta": 3.79
+  },
+  "tags": [
+    "low-mem",
+    "elastic",
+    "local",
+    "causal"
+  ]
+}
+{"id": 1610, "category": "telemetry", "status": "pending", "region": "eu-central", "ok": true, "note": "run-58", "expr": "74 * 38 = 2812", "metrics": {"score": 0.511, "latency_ms": 9.4, "count": 436, "delta": 4.71}, "tags": ["cpu", "gpu", "local", "prod"]}
+{
+  "id": 1611,
+  "category": "telemetry",
+  "status": "pending",
+  "region": "us-east",
+  "ok": true,
+  "note": "run-59",
+  "expr": "78 - 38 = 40",
+  "metrics": {
+    "score": 0.423,
+    "latency_ms": 93.1,
+    "count": 280,
+    "delta": 2.87
+  },
+  "tags": [
+    "sparse",
+    "causal",
+    "gpu"
+  ]
+}
+{"id": 1612, "category": "sensor", "status": "queued", "region": "ap-south", "ok": false, "note": "run-60", "expr": "83 - 30 = 53", "metrics": {"score": 0.322, "latency_ms": 159.3, "count": 28, "delta": 1.53}, "tags": ["stream", "cpu"]}
+{
+  "id": 1613,
+  "category": "experiment",
+  "status": "active",
+  "region": "ap-south",
+  "ok": false,
+  "note": "run-61",
+  "expr": "39 + 23 = 62",
+  "metrics": {
+    "score": 0.763,
+    "latency_ms": 113.5,
+    "count": 356,
+    "delta": -2.06
+  },
+  "tags": [
+    "local",
+    "alpha",
+    "gpu"
+  ]
+}
+{"id": 1614, "category": "experiment", "status": "pending", "region": "eu-central", "ok": false, "note": null, "expr": "92 - 48 = 44", "metrics": {"score": 0.596, "latency_ms": 91.5, "count": 329, "delta": 3.74}, "tags": ["stream", "cached"]}
+{
+  "id": 1615,
+  "category": "inventory",
+  "status": "pending",
+  "region": "eu-central",
+  "ok": true,
+  "note": null,
+  "expr": "94 - 26 = 68",
+  "metrics": {
+    "score": 0.983,
+    "latency_ms": 68.8,
+    "count": 207,
+    "delta": -4.97
+  },
+  "tags": [
+    "stream",
+    "gpu"
+  ]
+}
+{"id": 1616, "category": "ledger", "status": "archived", "region": "us-west", "ok": true, "note": "run-64", "expr": "47 + 7 = 54", "metrics": {"score": 0.986, "latency_ms": 160.4, "count": 361, "delta": -3.26}, "tags": ["batch", "alpha", "cpu", "sparse"]}
+{
+  "id": 1617,
+  "category": "ledger",
+  "status": "verified",
+  "region": "us-east",
+  "ok": true,
+  "note": "run-65",
+  "expr": "89 + 16 = 105",
+  "metrics": {
+    "score": 0.561,
+    "latency_ms": 205.7,
+    "count": 494,
+    "delta": -0.41
+  },
+  "tags": [
+    "cpu",
+    "beta"
+  ]
+}
+{"id": 1618, "category": "sensor", "status": "synced", "region": "eu-central", "ok": false, "note": "run-66", "expr": "5 - 76 = -71", "metrics": {"score": 0.584, "latency_ms": 225.2, "count": 457, "delta": -3.41}, "tags": ["beta", "stream"]}
+{
+  "id": 1619,
+  "category": "audit",
+  "status": "archived",
+  "region": "us-east",
+  "ok": true,
+  "note": "run-67",
+  "expr": "40 + 26 = 66",
+  "metrics": {
+    "score": 0.276,
+    "latency_ms": 110.4,
+    "count": 21,
+    "delta": -0.88
+  },
+  "tags": [
+    "low-mem",
+    "sparse"
+  ]
+}
+{"id": 1620, "category": "experiment", "status": "verified", "region": "ap-south", "ok": false, "note": null, "expr": "25 + 81 = 106", "metrics": {"score": 0.534, "latency_ms": 201.9, "count": 324, "delta": -3.9}, "tags": ["beta", "elastic", "stream"]}
+{
+  "id": 1621,
+  "category": "sensor",
+  "status": "archived",
+  "region": "us-east",
+  "ok": true,
+  "note": "run-69",
+  "expr": "81 - 20 = 61",
+  "metrics": {
+    "score": 0.988,
+    "latency_ms": 138.3,
+    "count": 458,
+    "delta": -4.37
+  },
+  "tags": [
+    "gpu",
+    "local",
+    "beta",
+    "alpha"
+  ]
+}
+{"id": 1622, "category": "schedule", "status": "archived", "region": "us-east", "ok": false, "note": "run-70", "expr": "10 * 22 = 220", "metrics": {"score": 0.114, "latency_ms": 206.6, "count": 456, "delta": 2.19}, "tags": ["batch", "gpu", "elastic"]}
+{
+  "id": 1623,
+  "category": "audit",
+  "status": "archived",
+  "region": "ap-south",
+  "ok": false,
+  "note": null,
+  "expr": "50 + 35 = 85",
+  "metrics": {
+    "score": 0.944,
+    "latency_ms": 219.5,
+    "count": 181,
+    "delta": 4.57
+  },
+  "tags": [
+    "alpha",
+    "elastic",
+    "causal"
+  ]
+}
+{"id": 1624, "category": "schedule", "status": "archived", "region": "eu-central", "ok": true, "note": "run-72", "expr": "46 + 38 = 84", "metrics": {"score": 0.338, "latency_ms": 184.8, "count": 310, "delta": 2.03}, "tags": ["batch", "gpu"]}
+{
+  "id": 1625,
+  "category": "schedule",
+  "status": "synced",
+  "region": "ca-central",
+  "ok": false,
+  "note": null,
+  "expr": "32 * 10 = 320",
+  "metrics": {
+    "score": 0.291,
+    "latency_ms": 135.5,
+    "count": 451,
+    "delta": -3.35
+  },
+  "tags": [
+    "alpha",
+    "prod"
+  ]
+}
+{"id": 1626, "category": "experiment", "status": "archived", "region": "us-west", "ok": true, "note": null, "expr": "69 + 77 = 146", "metrics": {"score": 0.198, "latency_ms": 158.4, "count": 179, "delta": 3.88}, "tags": ["batch", "local", "beta"]}
+{
+  "id": 1627,
+  "category": "experiment",
+  "status": "queued",
+  "region": "ap-south",
+  "ok": false,
+  "note": "run-75",
+  "expr": "19 - 81 = -62",
+  "metrics": {
+    "score": 0.325,
+    "latency_ms": 223.9,
+    "count": 508,
+    "delta": 4.2
+  },
+  "tags": [
+    "batch",
+    "elastic",
+    "stream",
+    "alpha"
+  ]
+}
+{"id": 1628, "category": "audit", "status": "queued", "region": "us-west", "ok": true, "note": "run-76", "expr": "14 * 24 = 336", "metrics": {"score": 0.893, "latency_ms": 112.5, "count": 196, "delta": 1.86}, "tags": ["sparse", "cpu", "beta", "cached"]}
+{
+  "id": 1629,
+  "category": "experiment",
+  "status": "pending",
+  "region": "ap-south",
+  "ok": false,
+  "note": "run-77",
+  "expr": "55 + 68 = 123",
+  "metrics": {
+    "score": 0.699,
+    "latency_ms": 213.4,
+    "count": 144,
+    "delta": -0.96
+  },
+  "tags": [
+    "prod",
+    "causal",
+    "low-mem"
+  ]
+}
+{"id": 1630, "category": "experiment", "status": "archived", "region": "us-east", "ok": true, "note": "run-78", "expr": "37 * 75 = 2775", "metrics": {"score": 0.246, "latency_ms": 129.1, "count": 65, "delta": 1.98}, "tags": ["beta", "cached", "stream", "gpu"]}
+{
+  "id": 1631,
+  "category": "audit",
+  "status": "archived",
+  "region": "us-east",
+  "ok": true,
+  "note": null,
+  "expr": "75 - 68 = 7",
+  "metrics": {
+    "score": 0.198,
+    "latency_ms": 223.2,
+    "count": 194,
+    "delta": -3.16
+  },
+  "tags": [
+    "batch",
+    "cached",
+    "sparse",
+    "causal"
+  ]
+}
+{"id": 1632, "category": "inventory", "status": "archived", "region": "us-west", "ok": false, "note": null, "expr": "5 * 76 = 380", "metrics": {"score": 0.61, "latency_ms": 126.1, "count": 66, "delta": 4.61}, "tags": ["gpu", "stream"]}
+{
+  "id": 1633,
+  "category": "audit",
+  "status": "verified",
+  "region": "us-east",
+  "ok": false,
+  "note": null,
+  "expr": "74 * 39 = 2886",
+  "metrics": {
+    "score": 0.329,
+    "latency_ms": 121.1,
+    "count": 508,
+    "delta": 1.47
+  },
+  "tags": [
+    "sparse",
+    "local"
+  ]
+}
+{"id": 1634, "category": "inventory", "status": "queued", "region": "ap-south", "ok": false, "note": "run-82", "expr": "7 * 40 = 280", "metrics": {"score": 0.361, "latency_ms": 76.4, "count": 305, "delta": 3.53}, "tags": ["cached", "gpu", "stream"]}
+{
+  "id": 1635,
+  "category": "inventory",
+  "status": "active",
+  "region": "us-east",
+  "ok": false,
+  "note": "run-83",
+  "expr": "61 + 76 = 137",
+  "metrics": {
+    "score": 0.592,
+    "latency_ms": 49.2,
+    "count": 482,
+    "delta": 3.55
+  },
+  "tags": [
+    "cpu",
+    "stream"
+  ]
+}
+{"id": 1636, "category": "experiment", "status": "archived", "region": "eu-central", "ok": true, "note": "run-84", "expr": "32 + 93 = 125", "metrics": {"score": 0.619, "latency_ms": 213.6, "count": 58, "delta": 4.94}, "tags": ["sparse", "stream", "gpu", "local"]}
+{
+  "id": 1637,
+  "category": "telemetry",
+  "status": "archived",
+  "region": "eu-central",
+  "ok": true,
+  "note": "run-85",
+  "expr": "2 - 20 = -18",
+  "metrics": {
+    "score": 0.349,
+    "latency_ms": 107.0,
+    "count": 409,
+    "delta": 3.07
+  },
+  "tags": [
+    "elastic",
+    "low-mem"
+  ]
+}
+{"id": 1638, "category": "experiment", "status": "verified", "region": "us-west", "ok": false, "note": "run-86", "expr": "50 - 79 = -29", "metrics": {"score": 0.364, "latency_ms": 222.9, "count": 309, "delta": 0.42}, "tags": ["sparse", "low-mem", "causal", "elastic"]}
+{
+  "id": 1639,
+  "category": "audit",
+  "status": "pending",
+  "region": "eu-central",
+  "ok": true,
+  "note": null,
+  "expr": "60 * 92 = 5520",
+  "metrics": {
+    "score": 0.94,
+    "latency_ms": 59.5,
+    "count": 189,
+    "delta": 3.08
+  },
+  "tags": [
+    "sparse",
+    "low-mem"
+  ]
+}
+{"id": 1640, "category": "experiment", "status": "active", "region": "us-east", "ok": true, "note": "run-88", "expr": "35 * 28 = 980", "metrics": {"score": 0.404, "latency_ms": 162.2, "count": 154, "delta": -1.0}, "tags": ["sparse", "beta", "batch"]}
+{
+  "id": 1641,
+  "category": "inventory",
+  "status": "queued",
+  "region": "us-west",
+  "ok": false,
+  "note": null,
+  "expr": "80 * 76 = 6080",
+  "metrics": {
+    "score": 0.741,
+    "latency_ms": 42.6,
+    "count": 177,
+    "delta": -2.84
+  },
+  "tags": [
+    "cpu",
+    "elastic",
+    "local"
+  ]
+}
+{"id": 1642, "category": "sensor", "status": "pending", "region": "ca-central", "ok": true, "note": "run-90", "expr": "93 - 71 = 22", "metrics": {"score": 0.266, "latency_ms": 206.4, "count": 371, "delta": -4.45}, "tags": ["stream", "causal"]}
+{
+  "id": 1643,
+  "category": "experiment",
+  "status": "active",
+  "region": "us-west",
+  "ok": false,
+  "note": "run-91",
+  "expr": "40 * 14 = 560",
+  "metrics": {
+    "score": 0.113,
+    "latency_ms": 207.2,
+    "count": 175,
+    "delta": -0.92
+  },
+  "tags": [
+    "local",
+    "stream"
+  ]
+}
+{"id": 1644, "category": "telemetry", "status": "pending", "region": "ap-south", "ok": false, "note": "run-92", "expr": "14 * 53 = 742", "metrics": {"score": 0.301, "latency_ms": 162.8, "count": 304, "delta": -3.29}, "tags": ["cpu", "alpha"]}
+{
+  "id": 1645,
+  "category": "ledger",
+  "status": "synced",
+  "region": "us-east",
+  "ok": false,
+  "note": "run-93",
+  "expr": "1 + 78 = 79",
+  "metrics": {
+    "score": 0.504,
+    "latency_ms": 128.2,
+    "count": 367,
+    "delta": -0.6
+  },
+  "tags": [
+    "local",
+    "gpu",
+    "elastic",
+    "low-mem"
+  ]
+}
+{"id": 1646, "category": "sensor", "status": "synced", "region": "ap-south", "ok": false, "note": null, "expr": "60 + 38 = 98", "metrics": {"score": 0.563, "latency_ms": 224.7, "count": 382, "delta": 3.26}, "tags": ["local", "stream", "prod", "gpu"]}
+{
+  "id": 1647,
+  "category": "telemetry",
+  "status": "verified",
+  "region": "ap-south",
+  "ok": true,
+  "note": "run-95",
+  "expr": "78 * 74 = 5772",
+  "metrics": {
+    "score": 0.411,
+    "latency_ms": 142.2,
+    "count": 470,
+    "delta": 0.14
+  },
+  "tags": [
+    "sparse",
+    "stream",
+    "alpha",
+    "low-mem"
+  ]
+}
+{"id": 1648, "category": "inventory", "status": "pending", "region": "us-west", "ok": true, "note": "run-96", "expr": "79 * 9 = 711", "metrics": {"score": 0.349, "latency_ms": 27.2, "count": 373, "delta": 1.08}, "tags": ["causal", "batch", "prod", "gpu"]}
+{
+  "id": 1649,
+  "category": "inventory",
+  "status": "synced",
+  "region": "us-west",
+  "ok": true,
+  "note": "run-0",
+  "expr": "9 - 55 = -46",
+  "metrics": {
+    "score": 0.68,
+    "latency_ms": 112.9,
+    "count": 67,
+    "delta": 0.89
+  },
+  "tags": [
+    "stream",
+    "cpu"
+  ]
+}
+{"id": 1650, "category": "sensor", "status": "synced", "region": "ca-central", "ok": false, "note": null, "expr": "33 * 73 = 2409", "metrics": {"score": 0.18, "latency_ms": 163.1, "count": 352, "delta": 1.91}, "tags": ["elastic", "causal", "low-mem", "gpu"]}
+{
+  "id": 1651,
+  "category": "ledger",
+  "status": "verified",
+  "region": "us-east",
+  "ok": true,
+  "note": "run-2",
+  "expr": "19 + 24 = 43",
+  "metrics": {
+    "score": 0.868,
+    "latency_ms": 233.9,
+    "count": 22,
+    "delta": 1.51
+  },
+  "tags": [
+    "batch",
+    "cached",
+    "causal",
+    "gpu"
+  ]
+}
+{"id": 1652, "category": "telemetry", "status": "queued", "region": "ca-central", "ok": true, "note": "run-3", "expr": "24 + 30 = 54", "metrics": {"score": 0.394, "latency_ms": 135.9, "count": 364, "delta": -1.46}, "tags": ["stream", "cpu", "cached", "local"]}
+{
+  "id": 1653,
+  "category": "audit",
+  "status": "synced",
+  "region": "us-east",
+  "ok": true,
+  "note": "run-4",
+  "expr": "16 * 22 = 352",
+  "metrics": {
+    "score": 0.701,
+    "latency_ms": 207.6,
+    "count": 442,
+    "delta": 4.47
+  },
+  "tags": [
+    "local",
+    "elastic"
+  ]
+}
+{"id": 1654, "category": "audit", "status": "active", "region": "ca-central", "ok": false, "note": null, "expr": "31 + 20 = 51", "metrics": {"score": 0.535, "latency_ms": 16.0, "count": 478, "delta": -1.04}, "tags": ["cached", "gpu", "prod", "cpu"]}
+{
+  "id": 1655,
+  "category": "audit",
+  "status": "verified",
+  "region": "us-east",
+  "ok": true,
+  "note": "run-6",
+  "expr": "45 - 39 = 6",
+  "metrics": {
+    "score": 0.816,
+    "latency_ms": 198.7,
+    "count": 172,
+    "delta": -0.89
+  },
+  "tags": [
+    "prod",
+    "sparse"
+  ]
+}
+{"id": 1656, "category": "schedule", "status": "verified", "region": "ap-south", "ok": false, "note": "run-7", "expr": "89 * 27 = 2403", "metrics": {"score": 0.674, "latency_ms": 135.3, "count": 27, "delta": -4.66}, "tags": ["batch", "alpha"]}
+{
+  "id": 1657,
+  "category": "schedule",
+  "status": "active",
+  "region": "us-west",
+  "ok": false,
+  "note": "run-8",
+  "expr": "93 + 42 = 135",
+  "metrics": {
+    "score": 0.592,
+    "latency_ms": 234.2,
+    "count": 257,
+    "delta": 1.7
+  },
+  "tags": [
+    "prod",
+    "local",
+    "cached"
+  ]
+}
+{"id": 1658, "category": "ledger", "status": "pending", "region": "us-east", "ok": true, "note": "run-9", "expr": "89 - 16 = 73", "metrics": {"score": 0.9, "latency_ms": 6.8, "count": 224, "delta": -1.34}, "tags": ["cpu", "stream", "gpu"]}
+{
+  "id": 1659,
+  "category": "ledger",
+  "status": "pending",
+  "region": "ap-south",
+  "ok": false,
+  "note": "run-10",
+  "expr": "71 - 45 = 26",
+  "metrics": {
+    "score": 0.677,
+    "latency_ms": 40.2,
+    "count": 298,
+    "delta": 2.85
+  },
+  "tags": [
+    "elastic",
+    "beta"
+  ]
+}
+{"id": 1660, "category": "ledger", "status": "pending", "region": "us-west", "ok": true, "note": "run-11", "expr": "43 * 69 = 2967", "metrics": {"score": 0.795, "latency_ms": 58.3, "count": 498, "delta": -4.57}, "tags": ["prod", "gpu", "batch", "sparse"]}
+{
+  "id": 1661,
+  "category": "audit",
+  "status": "verified",
+  "region": "us-east",
+  "ok": true,
+  "note": "run-12",
+  "expr": "71 * 56 = 3976",
+  "metrics": {
+    "score": 0.91,
+    "latency_ms": 98.4,
+    "count": 268,
+    "delta": 1.98
+  },
+  "tags": [
+    "gpu",
+    "sparse",
+    "stream"
+  ]
+}
+{"id": 1662, "category": "experiment", "status": "active", "region": "ca-central", "ok": true, "note": null, "expr": "84 + 22 = 106", "metrics": {"score": 0.968, "latency_ms": 91.3, "count": 67, "delta": 0.37}, "tags": ["stream", "low-mem"]}
+{
+  "id": 1663,
+  "category": "inventory",
+  "status": "active",
+  "region": "us-west",
+  "ok": false,
+  "note": "run-14",
+  "expr": "49 * 64 = 3136",
+  "metrics": {
+    "score": 0.674,
+    "latency_ms": 45.0,
+    "count": 194,
+    "delta": 3.05
+  },
+  "tags": [
+    "beta",
+    "cpu",
+    "local",
+    "batch"
+  ]
+}
+{"id": 1664, "category": "sensor", "status": "queued", "region": "eu-central", "ok": true, "note": null, "expr": "94 * 45 = 4230", "metrics": {"score": 0.744, "latency_ms": 178.6, "count": 238, "delta": -4.99}, "tags": ["cached", "causal", "batch", "prod"]}
+{
+  "id": 1665,
+  "category": "ledger",
+  "status": "active",
+  "region": "ca-central",
+  "ok": false,
+  "note": null,
+  "expr": "66 + 13 = 79",
+  "metrics": {
+    "score": 0.901,
+    "latency_ms": 200.9,
+    "count": 423,
+    "delta": 4.7
+  },
+  "tags": [
+    "stream",
+    "beta"
+  ]
+}
+{"id": 1666, "category": "schedule", "status": "archived", "region": "ca-central", "ok": false, "note": "run-17", "expr": "22 + 25 = 47", "metrics": {"score": 0.516, "latency_ms": 206.4, "count": 5, "delta": -2.18}, "tags": ["local", "low-mem"]}
+{
+  "id": 1667,
+  "category": "audit",
+  "status": "queued",
+  "region": "us-east",
+  "ok": false,
+  "note": "run-18",
+  "expr": "81 - 75 = 6",
+  "metrics": {
+    "score": 0.664,
+    "latency_ms": 54.4,
+    "count": 92,
+    "delta": -1.74
+  },
+  "tags": [
+    "local",
+    "alpha",
+    "gpu"
+  ]
+}
+{"id": 1668, "category": "experiment", "status": "archived", "region": "ca-central", "ok": true, "note": "run-19", "expr": "88 - 51 = 37", "metrics": {"score": 0.31, "latency_ms": 194.1, "count": 136, "delta": 2.86}, "tags": ["stream", "causal", "elastic", "cpu"]}
+{
+  "id": 1669,
+  "category": "telemetry",
+  "status": "pending",
+  "region": "us-east",
+  "ok": true,
+  "note": null,
+  "expr": "81 + 76 = 157",
+  "metrics": {
+    "score": 0.317,
+    "latency_ms": 150.2,
+    "count": 396,
+    "delta": 1.94
+  },
+  "tags": [
+    "stream",
+    "prod"
+  ]
+}
+{"id": 1670, "category": "schedule", "status": "queued", "region": "ca-central", "ok": false, "note": "run-21", "expr": "67 * 12 = 804", "metrics": {"score": 0.36, "latency_ms": 78.9, "count": 313, "delta": 3.23}, "tags": ["sparse", "stream"]}
+{
+  "id": 1671,
+  "category": "inventory",
+  "status": "active",
+  "region": "us-east",
+  "ok": true,
+  "note": "run-22",
+  "expr": "15 * 82 = 1230",
+  "metrics": {
+    "score": 0.459,
+    "latency_ms": 73.8,
+    "count": 1,
+    "delta": 0.05
+  },
+  "tags": [
+    "alpha",
+    "sparse",
+    "local"
+  ]
+}
+{"id": 1672, "category": "audit", "status": "pending", "region": "ca-central", "ok": false, "note": "run-23", "expr": "41 * 43 = 1763", "metrics": {"score": 0.241, "latency_ms": 84.0, "count": 290, "delta": 0.4}, "tags": ["low-mem", "stream", "sparse", "local"]}
+{
+  "id": 1673,
+  "category": "sensor",
+  "status": "active",
+  "region": "eu-central",
+  "ok": true,
+  "note": "run-24",
+  "expr": "54 + 28 = 82",
+  "metrics": {
+    "score": 0.37,
+    "latency_ms": 16.0,
+    "count": 406,
+    "delta": -2.29
+  },
+  "tags": [
+    "cpu",
+    "stream"
+  ]
+}
+{"id": 1674, "category": "sensor", "status": "active", "region": "ca-central", "ok": true, "note": "run-25", "expr": "85 - 89 = -4", "metrics": {"score": 0.442, "latency_ms": 77.4, "count": 245, "delta": 0.18}, "tags": ["stream", "elastic"]}
+{
+  "id": 1675,
+  "category": "experiment",
+  "status": "pending",
+  "region": "us-east",
+  "ok": true,
+  "note": null,
+  "expr": "18 + 74 = 92",
+  "metrics": {
+    "score": 0.896,
+    "latency_ms": 152.8,
+    "count": 85,
+    "delta": 4.59
+  },
+  "tags": [
+    "causal",
+    "gpu",
+    "low-mem"
+  ]
+}
+{"id": 1676, "category": "sensor", "status": "verified", "region": "us-east", "ok": false, "note": null, "expr": "36 - 83 = -47", "metrics": {"score": 0.369, "latency_ms": 7.2, "count": 163, "delta": 2.65}, "tags": ["gpu", "local"]}
+{
+  "id": 1677,
+  "category": "telemetry",
+  "status": "synced",
+  "region": "us-east",
+  "ok": false,
+  "note": "run-28",
+  "expr": "46 + 39 = 85",
+  "metrics": {
+    "score": 0.681,
+    "latency_ms": 199.5,
+    "count": 202,
+    "delta": -1.77
+  },
+  "tags": [
+    "gpu",
+    "cached",
+    "local",
+    "beta"
+  ]
+}
+{"id": 1678, "category": "ledger", "status": "queued", "region": "ca-central", "ok": true, "note": null, "expr": "82 + 58 = 140", "metrics": {"score": 0.293, "latency_ms": 231.6, "count": 405, "delta": -3.64}, "tags": ["sparse", "low-mem", "elastic", "causal"]}
+{
+  "id": 1679,
+  "category": "schedule",
+  "status": "active",
+  "region": "ca-central",
+  "ok": true,
+  "note": null,
+  "expr": "23 + 75 = 98",
+  "metrics": {
+    "score": 0.816,
+    "latency_ms": 91.7,
+    "count": 215,
+    "delta": 3.09
+  },
+  "tags": [
+    "cpu",
+    "alpha",
+    "prod"
+  ]
+}
+{"id": 1680, "category": "sensor", "status": "active", "region": "eu-central", "ok": false, "note": null, "expr": "29 - 60 = -31", "metrics": {"score": 0.54, "latency_ms": 179.2, "count": 120, "delta": 1.96}, "tags": ["cached", "local"]}
+{
+  "id": 1681,
+  "category": "schedule",
+  "status": "archived",
+  "region": "ca-central",
+  "ok": false,
+  "note": "run-32",
+  "expr": "31 * 42 = 1302",
+  "metrics": {
+    "score": 0.632,
+    "latency_ms": 91.6,
+    "count": 209,
+    "delta": -1.23
+  },
+  "tags": [
+    "cpu",
+    "stream",
+    "local"
+  ]
+}
+{"id": 1682, "category": "inventory", "status": "archived", "region": "eu-central", "ok": false, "note": "run-33", "expr": "28 - 65 = -37", "metrics": {"score": 0.617, "latency_ms": 217.8, "count": 137, "delta": -1.61}, "tags": ["alpha", "cpu"]}
+{
+  "id": 1683,
+  "category": "experiment",
+  "status": "pending",
+  "region": "us-east",
+  "ok": true,
+  "note": "run-34",
+  "expr": "8 + 30 = 38",
+  "metrics": {
+    "score": 0.794,
+    "latency_ms": 185.0,
+    "count": 197,
+    "delta": 2.07
+  },
+  "tags": [
+    "low-mem",
+    "cached"
+  ]
+}
+{"id": 1684, "category": "audit", "status": "active", "region": "ap-south", "ok": false, "note": "run-35", "expr": "51 * 6 = 306", "metrics": {"score": 0.343, "latency_ms": 239.0, "count": 18, "delta": 3.22}, "tags": ["low-mem", "stream", "causal", "gpu"]}
+{
+  "id": 1685,
+  "category": "schedule",
+  "status": "verified",
+  "region": "ca-central",
+  "ok": false,
+  "note": null,
+  "expr": "36 * 80 = 2880",
+  "metrics": {
+    "score": 0.824,
+    "latency_ms": 128.7,
+    "count": 335,
+    "delta": -3.5
+  },
+  "tags": [
+    "cpu",
+    "gpu",
+    "batch",
+    "cached"
+  ]
+}
+{"id": 1686, "category": "telemetry", "status": "synced", "region": "us-west", "ok": false, "note": null, "expr": "73 * 65 = 4745", "metrics": {"score": 0.217, "latency_ms": 30.3, "count": 326, "delta": 3.41}, "tags": ["cpu", "gpu", "prod", "stream"]}
+{
+  "id": 1687,
+  "category": "inventory",
+  "status": "verified",
+  "region": "us-east",
+  "ok": true,
+  "note": null,
+  "expr": "81 * 4 = 324",
+  "metrics": {
+    "score": 0.932,
+    "latency_ms": 81.7,
+    "count": 320,
+    "delta": 3.78
+  },
+  "tags": [
+    "local",
+    "cached",
+    "prod"
+  ]
+}
+{"id": 1688, "category": "inventory", "status": "pending", "region": "us-west", "ok": true, "note": "run-39", "expr": "87 + 72 = 159", "metrics": {"score": 0.951, "latency_ms": 65.9, "count": 20, "delta": 1.52}, "tags": ["batch", "cached", "elastic", "cpu"]}
+{
+  "id": 1689,
+  "category": "sensor",
+  "status": "queued",
+  "region": "ap-south",
+  "ok": false,
+  "note": "run-40",
+  "expr": "25 * 37 = 925",
+  "metrics": {
+    "score": 0.356,
+    "latency_ms": 226.5,
+    "count": 202,
+    "delta": 4.32
+  },
+  "tags": [
+    "causal",
+    "stream",
+    "gpu"
+  ]
+}
+{"id": 1690, "category": "schedule", "status": "synced", "region": "us-east", "ok": false, "note": "run-41", "expr": "87 * 43 = 3741", "metrics": {"score": 0.41, "latency_ms": 30.1, "count": 394, "delta": -2.74}, "tags": ["local", "causal", "gpu", "cpu"]}
+{
+  "id": 1691,
+  "category": "experiment",
+  "status": "synced",
+  "region": "ca-central",
+  "ok": false,
+  "note": "run-42",
+  "expr": "50 * 68 = 3400",
+  "metrics": {
+    "score": 0.265,
+    "latency_ms": 44.7,
+    "count": 388,
+    "delta": 3.33
+  },
+  "tags": [
+    "cpu",
+    "elastic",
+    "local",
+    "alpha"
+  ]
+}
+{"id": 1692, "category": "audit", "status": "verified", "region": "ca-central", "ok": true, "note": "run-43", "expr": "5 * 14 = 70", "metrics": {"score": 0.835, "latency_ms": 44.3, "count": 132, "delta": -1.75}, "tags": ["elastic", "gpu"]}
+{
+  "id": 1693,
+  "category": "inventory",
+  "status": "verified",
+  "region": "ap-south",
+  "ok": true,
+  "note": "run-44",
+  "expr": "53 + 9 = 62",
+  "metrics": {
+    "score": 0.314,
+    "latency_ms": 112.7,
+    "count": 409,
+    "delta": -2.94
+  },
+  "tags": [
+    "causal",
+    "gpu",
+    "local"
+  ]
+}
+{"id": 1694, "category": "sensor", "status": "pending", "region": "us-east", "ok": false, "note": "run-45", "expr": "81 * 76 = 6156", "metrics": {"score": 0.522, "latency_ms": 213.8, "count": 463, "delta": 1.29}, "tags": ["local", "low-mem", "alpha", "causal"]}
+{
+  "id": 1695,
+  "category": "ledger",
+  "status": "synced",
+  "region": "us-east",
+  "ok": false,
+  "note": "run-46",
+  "expr": "84 + 65 = 149",
+  "metrics": {
+    "score": 0.468,
+    "latency_ms": 155.8,
+    "count": 504,
+    "delta": -1.31
+  },
+  "tags": [
+    "gpu",
+    "elastic"
+  ]
+}
+{"id": 1696, "category": "telemetry", "status": "archived", "region": "ap-south", "ok": false, "note": "run-47", "expr": "65 + 18 = 83", "metrics": {"score": 0.681, "latency_ms": 217.7, "count": 137, "delta": 1.71}, "tags": ["cached", "elastic", "cpu", "alpha"]}
+{
+  "id": 1697,
+  "category": "schedule",
+  "status": "verified",
+  "region": "ap-south",
+  "ok": false,
+  "note": null,
+  "expr": "87 - 13 = 74",
+  "metrics": {
+    "score": 0.112,
+    "latency_ms": 123.5,
+    "count": 345,
+    "delta": -2.02
+  },
+  "tags": [
+    "beta",
+    "low-mem",
+    "gpu",
+    "stream"
+  ]
+}
+{"id": 1698, "category": "telemetry", "status": "verified", "region": "ca-central", "ok": false, "note": "run-49", "expr": "46 * 28 = 1288", "metrics": {"score": 0.516, "latency_ms": 18.5, "count": 418, "delta": 4.05}, "tags": ["sparse", "causal"]}
+{
+  "id": 1699,
+  "category": "sensor",
+  "status": "verified",
+  "region": "ca-central",
+  "ok": false,
+  "note": "run-50",
+  "expr": "71 + 83 = 154",
+  "metrics": {
+    "score": 0.795,
+    "latency_ms": 38.0,
+    "count": 183,
+    "delta": 0.16
+  },
+  "tags": [
+    "prod",
+    "alpha"
+  ]
+}
+{"id": 1700, "category": "ledger", "status": "active", "region": "us-west", "ok": false, "note": null, "expr": "44 + 20 = 64", "metrics": {"score": 0.878, "latency_ms": 59.1, "count": 189, "delta": -3.67}, "tags": ["beta", "causal", "cached"]}
+{
+  "id": 1701,
+  "category": "telemetry",
+  "status": "verified",
+  "region": "us-east",
+  "ok": true,
+  "note": null,
+  "expr": "94 - 17 = 77",
+  "metrics": {
+    "score": 0.285,
+    "latency_ms": 145.6,
+    "count": 118,
+    "delta": -4.94
+  },
+  "tags": [
+    "low-mem",
+    "batch",
+    "beta"
+  ]
+}
+{"id": 1702, "category": "sensor", "status": "pending", "region": "us-west", "ok": false, "note": "run-53", "expr": "57 - 43 = 14", "metrics": {"score": 0.844, "latency_ms": 89.4, "count": 283, "delta": 0.27}, "tags": ["low-mem", "cpu", "prod", "beta"]}
+{
+  "id": 1703,
+  "category": "telemetry",
+  "status": "synced",
+  "region": "us-west",
+  "ok": false,
+  "note": "run-54",
+  "expr": "38 - 78 = -40",
+  "metrics": {
+    "score": 0.74,
+    "latency_ms": 25.6,
+    "count": 48,
+    "delta": 2.32
+  },
+  "tags": [
+    "prod",
+    "stream",
+    "sparse"
+  ]
+}
+{"id": 1704, "category": "audit", "status": "synced", "region": "eu-central", "ok": false, "note": "run-55", "expr": "37 - 50 = -13", "metrics": {"score": 0.205, "latency_ms": 184.9, "count": 267, "delta": 1.33}, "tags": ["cpu", "sparse", "alpha", "causal"]}
+{
+  "id": 1705,
+  "category": "sensor",
+  "status": "synced",
+  "region": "ap-south",
+  "ok": true,
+  "note": "run-56",
+  "expr": "81 - 22 = 59",
+  "metrics": {
+    "score": 0.38,
+    "latency_ms": 65.8,
+    "count": 326,
+    "delta": 4.23
+  },
+  "tags": [
+    "elastic",
+    "stream",
+    "low-mem",
+    "beta"
+  ]
+}
+{"id": 1706, "category": "ledger", "status": "active", "region": "ca-central", "ok": false, "note": null, "expr": "57 * 47 = 2679", "metrics": {"score": 0.351, "latency_ms": 24.4, "count": 264, "delta": 3.14}, "tags": ["elastic", "batch", "local"]}
+{
+  "id": 1707,
+  "category": "ledger",
+  "status": "verified",
+  "region": "us-west",
+  "ok": true,
+  "note": "run-58",
+  "expr": "31 - 87 = -56",
+  "metrics": {
+    "score": 0.455,
+    "latency_ms": 147.2,
+    "count": 57,
+    "delta": -1.56
+  },
+  "tags": [
+    "beta",
+    "cached",
+    "local",
+    "causal"
+  ]
+}
+{"id": 1708, "category": "telemetry", "status": "archived", "region": "eu-central", "ok": false, "note": null, "expr": "38 + 41 = 79", "metrics": {"score": 0.681, "latency_ms": 162.4, "count": 181, "delta": -3.14}, "tags": ["low-mem", "stream"]}
+{
+  "id": 1709,
+  "category": "audit",
+  "status": "queued",
+  "region": "us-west",
+  "ok": false,
+  "note": "run-60",
+  "expr": "41 - 65 = -24",
+  "metrics": {
+    "score": 0.614,
+    "latency_ms": 146.2,
+    "count": 323,
+    "delta": -1.69
+  },
+  "tags": [
+    "alpha",
+    "gpu"
+  ]
+}
+{"id": 1710, "category": "ledger", "status": "active", "region": "us-west", "ok": true, "note": "run-61", "expr": "11 - 24 = -13", "metrics": {"score": 0.73, "latency_ms": 178.0, "count": 428, "delta": 0.95}, "tags": ["elastic", "beta", "prod"]}
+{
+  "id": 1711,
+  "category": "inventory",
+  "status": "pending",
+  "region": "ap-south",
+  "ok": true,
+  "note": "run-62",
+  "expr": "24 + 17 = 41",
+  "metrics": {
+    "score": 0.524,
+    "latency_ms": 122.4,
+    "count": 350,
+    "delta": 0.79
+  },
+  "tags": [
+    "causal",
+    "cached",
+    "sparse"
+  ]
+}
+{"id": 1712, "category": "schedule", "status": "synced", "region": "ca-central", "ok": false, "note": "run-63", "expr": "85 - 2 = 83", "metrics": {"score": 0.58, "latency_ms": 35.0, "count": 179, "delta": -0.59}, "tags": ["gpu", "causal", "local", "elastic"]}
+{
+  "id": 1713,
+  "category": "ledger",
+  "status": "active",
+  "region": "ap-south",
+  "ok": true,
+  "note": "run-64",
+  "expr": "51 + 5 = 56",
+  "metrics": {
+    "score": 0.118,
+    "latency_ms": 127.5,
+    "count": 398,
+    "delta": -3.22
+  },
+  "tags": [
+    "cached",
+    "low-mem",
+    "cpu",
+    "batch"
+  ]
+}
+{"id": 1714, "category": "experiment", "status": "verified", "region": "ca-central", "ok": true, "note": "run-65", "expr": "9 * 81 = 729", "metrics": {"score": 0.733, "latency_ms": 58.2, "count": 425, "delta": 1.13}, "tags": ["low-mem", "stream", "beta"]}
+{
+  "id": 1715,
+  "category": "sensor",
+  "status": "queued",
+  "region": "ca-central",
+  "ok": true,
+  "note": "run-66",
+  "expr": "54 + 85 = 139",
+  "metrics": {
+    "score": 0.751,
+    "latency_ms": 114.1,
+    "count": 344,
+    "delta": 2.59
+  },
+  "tags": [
+    "causal",
+    "low-mem",
+    "cpu"
+  ]
+}
+{"id": 1716, "category": "ledger", "status": "verified", "region": "us-east", "ok": true, "note": null, "expr": "78 + 11 = 89", "metrics": {"score": 0.164, "latency_ms": 78.3, "count": 296, "delta": -0.1}, "tags": ["local", "cached", "low-mem", "batch"]}
+{
+  "id": 1717,
+  "category": "audit",
+  "status": "queued",
+  "region": "us-east",
+  "ok": false,
+  "note": "run-68",
+  "expr": "54 * 44 = 2376",
+  "metrics": {
+    "score": 0.397,
+    "latency_ms": 207.5,
+    "count": 186,
+    "delta": 4.5
+  },
+  "tags": [
+    "gpu",
+    "local",
+    "beta",
+    "stream"
+  ]
+}
+{"id": 1718, "category": "ledger", "status": "queued", "region": "ca-central", "ok": true, "note": "run-69", "expr": "59 * 55 = 3245", "metrics": {"score": 0.458, "latency_ms": 236.5, "count": 418, "delta": -4.7}, "tags": ["cached", "gpu", "beta"]}
+{
+  "id": 1719,
+  "category": "telemetry",
+  "status": "active",
+  "region": "ca-central",
+  "ok": true,
+  "note": null,
+  "expr": "27 + 84 = 111",
+  "metrics": {
+    "score": 0.968,
+    "latency_ms": 133.1,
+    "count": 272,
+    "delta": -3.9
+  },
+  "tags": [
+    "sparse",
+    "batch",
+    "low-mem",
+    "beta"
+  ]
+}
+{"id": 1720, "category": "ledger", "status": "queued", "region": "eu-central", "ok": true, "note": "run-71", "expr": "42 - 53 = -11", "metrics": {"score": 0.949, "latency_ms": 199.4, "count": 401, "delta": 2.68}, "tags": ["low-mem", "batch", "sparse"]}
+{
+  "id": 1721,
+  "category": "sensor",
+  "status": "verified",
+  "region": "ap-south",
+  "ok": true,
+  "note": "run-72",
+  "expr": "15 + 30 = 45",
+  "metrics": {
+    "score": 0.865,
+    "latency_ms": 17.0,
+    "count": 180,
+    "delta": -4.67
+  },
+  "tags": [
+    "batch",
+    "prod"
+  ]
+}
+{"id": 1722, "category": "audit", "status": "synced", "region": "ap-south", "ok": false, "note": null, "expr": "27 * 88 = 2376", "metrics": {"score": 0.677, "latency_ms": 237.7, "count": 435, "delta": -0.62}, "tags": ["elastic", "beta"]}
+{
+  "id": 1723,
+  "category": "sensor",
+  "status": "synced",
+  "region": "us-west",
+  "ok": true,
+  "note": "run-74",
+  "expr": "77 * 63 = 4851",
+  "metrics": {
+    "score": 0.254,
+    "latency_ms": 237.1,
+    "count": 329,
+    "delta": 3.98
+  },
+  "tags": [
+    "gpu",
+    "causal",
+    "beta"
+  ]
+}
+{"id": 1724, "category": "experiment", "status": "verified", "region": "us-west", "ok": true, "note": "run-75", "expr": "78 * 10 = 780", "metrics": {"score": 0.747, "latency_ms": 78.4, "count": 490, "delta": 3.62}, "tags": ["cpu", "cached", "stream"]}
+{
+  "id": 1725,
+  "category": "ledger",
+  "status": "active",
+  "region": "eu-central",
+  "ok": true,
+  "note": "run-76",
+  "expr": "26 - 21 = 5",
+  "metrics": {
+    "score": 0.601,
+    "latency_ms": 193.2,
+    "count": 382,
+    "delta": 2.71
+  },
+  "tags": [
+    "stream",
+    "beta",
+    "prod"
+  ]
+}
+{"id": 1726, "category": "sensor", "status": "queued", "region": "ap-south", "ok": false, "note": null, "expr": "60 + 40 = 100", "metrics": {"score": 0.793, "latency_ms": 201.4, "count": 55, "delta": -2.7}, "tags": ["gpu", "stream"]}
+{
+  "id": 1727,
+  "category": "audit",
+  "status": "pending",
+  "region": "ca-central",
+  "ok": false,
+  "note": null,
+  "expr": "84 + 73 = 157",
+  "metrics": {
+    "score": 0.438,
+    "latency_ms": 217.6,
+    "count": 276,
+    "delta": 2.23
+  },
+  "tags": [
+    "cpu",
+    "beta",
+    "causal"
+  ]
+}
+{"id": 1728, "category": "telemetry", "status": "pending", "region": "eu-central", "ok": false, "note": "run-79", "expr": "93 + 95 = 188", "metrics": {"score": 0.359, "latency_ms": 8.1, "count": 119, "delta": 4.78}, "tags": ["cpu", "batch"]}
+{
+  "id": 1729,
+  "category": "audit",
+  "status": "archived",
+  "region": "ca-central",
+  "ok": false,
+  "note": "run-80",
+  "expr": "45 + 14 = 59",
+  "metrics": {
+    "score": 0.57,
+    "latency_ms": 52.6,
+    "count": 316,
+    "delta": -0.04
+  },
+  "tags": [
+    "sparse",
+    "gpu",
+    "local",
+    "beta"
+  ]
+}
+{"id": 1730, "category": "audit", "status": "queued", "region": "ap-south", "ok": false, "note": "run-81", "expr": "19 - 52 = -33", "metrics": {"score": 0.869, "latency_ms": 8.2, "count": 202, "delta": 2.81}, "tags": ["prod", "sparse", "stream"]}
+{
+  "id": 1731,
+  "category": "ledger",
+  "status": "pending",
+  "region": "us-east",
+  "ok": true,
+  "note": null,
+  "expr": "70 * 50 = 3500",
+  "metrics": {
+    "score": 0.433,
+    "latency_ms": 74.4,
+    "count": 121,
+    "delta": -1.91
+  },
+  "tags": [
+    "batch",
+    "gpu",
+    "sparse",
+    "causal"
+  ]
+}
+{"id": 1732, "category": "audit", "status": "archived", "region": "us-west", "ok": false, "note": "run-83", "expr": "82 + 4 = 86", "metrics": {"score": 0.892, "latency_ms": 143.8, "count": 353, "delta": -4.97}, "tags": ["cpu", "batch", "cached", "elastic"]}
+{
+  "id": 1733,
+  "category": "telemetry",
+  "status": "archived",
+  "region": "us-west",
+  "ok": true,
+  "note": "run-84",
+  "expr": "54 + 57 = 111",
+  "metrics": {
+    "score": 0.433,
+    "latency_ms": 131.0,
+    "count": 347,
+    "delta": -2.17
+  },
+  "tags": [
+    "elastic",
+    "alpha"
+  ]
+}
+{"id": 1734, "category": "audit", "status": "pending", "region": "eu-central", "ok": true, "note": null, "expr": "86 - 63 = 23", "metrics": {"score": 0.296, "latency_ms": 196.1, "count": 153, "delta": -4.69}, "tags": ["cpu", "batch", "prod"]}
+{
+  "id": 1735,
+  "category": "sensor",
+  "status": "pending",
+  "region": "ca-central",
+  "ok": false,
+  "note": "run-86",
+  "expr": "21 - 4 = 17",
+  "metrics": {
+    "score": 0.876,
+    "latency_ms": 82.4,
+    "count": 457,
+    "delta": 1.37
+  },
+  "tags": [
+    "batch",
+    "gpu",
+    "cpu"
+  ]
+}
+{"id": 1736, "category": "inventory", "status": "archived", "region": "ca-central", "ok": true, "note": "run-87", "expr": "23 - 43 = -20", "metrics": {"score": 0.629, "latency_ms": 63.3, "count": 294, "delta": -2.65}, "tags": ["stream", "prod"]}
+{
+  "id": 1737,
+  "category": "telemetry",
+  "status": "synced",
+  "region": "eu-central",
+  "ok": true,
+  "note": "run-88",
+  "expr": "65 - 75 = -10",
+  "metrics": {
+    "score": 0.513,
+    "latency_ms": 55.5,
+    "count": 484,
+    "delta": 0.89
+  },
+  "tags": [
+    "local",
+    "beta"
+  ]
+}
+{"id": 1738, "category": "sensor", "status": "synced", "region": "us-west", "ok": false, "note": "run-89", "expr": "69 + 70 = 139", "metrics": {"score": 0.407, "latency_ms": 151.1, "count": 32, "delta": 4.74}, "tags": ["sparse", "cpu", "gpu", "causal"]}
+{
+  "id": 1739,
+  "category": "schedule",
+  "status": "archived",
+  "region": "ca-central",
+  "ok": false,
+  "note": "run-90",
+  "expr": "6 + 32 = 38",
+  "metrics": {
+    "score": 0.184,
+    "latency_ms": 202.9,
+    "count": 486,
+    "delta": -4.58
+  },
+  "tags": [
+    "beta",
+    "gpu"
+  ]
+}
+{"id": 1740, "category": "telemetry", "status": "active", "region": "ap-south", "ok": true, "note": "run-91", "expr": "48 - 59 = -11", "metrics": {"score": 0.929, "latency_ms": 220.3, "count": 90, "delta": 0.4}, "tags": ["stream", "prod", "sparse"]}
+{
+  "id": 1741,
+  "category": "inventory",
+  "status": "pending",
+  "region": "ca-central",
+  "ok": false,
+  "note": null,
+  "expr": "10 * 64 = 640",
+  "metrics": {
+    "score": 0.169,
+    "latency_ms": 220.1,
+    "count": 404,
+    "delta": 4.19
+  },
+  "tags": [
+    "gpu",
+    "stream",
+    "alpha"
+  ]
+}
+{"id": 1742, "category": "experiment", "status": "synced", "region": "us-west", "ok": false, "note": null, "expr": "45 * 34 = 1530", "metrics": {"score": 0.784, "latency_ms": 79.3, "count": 432, "delta": 3.13}, "tags": ["stream", "prod"]}
+{
+  "id": 1743,
+  "category": "schedule",
+  "status": "pending",
+  "region": "us-west",
+  "ok": false,
+  "note": "run-94",
+  "expr": "52 * 7 = 364",
+  "metrics": {
+    "score": 0.596,
+    "latency_ms": 62.7,
+    "count": 452,
+    "delta": -4.27
+  },
+  "tags": [
+    "batch",
+    "sparse",
+    "local"
+  ]
+}
+{"id": 1744, "category": "schedule", "status": "queued", "region": "ap-south", "ok": false, "note": "run-95", "expr": "64 + 28 = 92", "metrics": {"score": 0.622, "latency_ms": 108.8, "count": 457, "delta": -2.06}, "tags": ["batch", "low-mem"]}
+{
+  "id": 1745,
+  "category": "sensor",
+  "status": "verified",
+  "region": "us-west",
+  "ok": true,
+  "note": "run-96",
+  "expr": "85 * 74 = 6290",
+  "metrics": {
+    "score": 0.724,
+    "latency_ms": 44.1,
+    "count": 187,
+    "delta": -2.64
+  },
+  "tags": [
+    "beta",
+    "gpu",
+    "causal"
+  ]
+}
+{"id": 1746, "category": "ledger", "status": "queued", "region": "ca-central", "ok": true, "note": "run-0", "expr": "24 + 94 = 118", "metrics": {"score": 0.52, "latency_ms": 103.2, "count": 307, "delta": -2.82}, "tags": ["stream", "causal", "alpha", "cached"]}
+{
+  "id": 1747,
+  "category": "telemetry",
+  "status": "archived",
+  "region": "ca-central",
+  "ok": true,
+  "note": "run-1",
+  "expr": "43 * 70 = 3010",
+  "metrics": {
+    "score": 0.22,
+    "latency_ms": 216.3,
+    "count": 262,
+    "delta": 2.37
+  },
+  "tags": [
+    "beta",
+    "alpha",
+    "local"
+  ]
+}
+{"id": 1748, "category": "inventory", "status": "archived", "region": "eu-central", "ok": false, "note": "run-2", "expr": "6 + 43 = 49", "metrics": {"score": 0.324, "latency_ms": 72.3, "count": 424, "delta": -1.87}, "tags": ["prod", "low-mem"]}
+{
+  "id": 1749,
+  "category": "telemetry",
+  "status": "archived",
+  "region": "ca-central",
+  "ok": true,
+  "note": null,
+  "expr": "69 * 6 = 414",
+  "metrics": {
+    "score": 0.2,
+    "latency_ms": 113.4,
+    "count": 140,
+    "delta": 1.57
+  },
+  "tags": [
+    "local",
+    "alpha",
+    "gpu"
+  ]
+}
+{"id": 1750, "category": "sensor", "status": "archived", "region": "us-east", "ok": false, "note": "run-4", "expr": "88 * 46 = 4048", "metrics": {"score": 0.752, "latency_ms": 162.8, "count": 19, "delta": -0.97}, "tags": ["cpu", "causal", "local"]}
+{
+  "id": 1751,
+  "category": "audit",
+  "status": "queued",
+  "region": "eu-central",
+  "ok": false,
+  "note": null,
+  "expr": "71 * 10 = 710",
+  "metrics": {
+    "score": 0.249,
+    "latency_ms": 80.9,
+    "count": 57,
+    "delta": -3.3
+  },
+  "tags": [
+    "elastic",
+    "stream",
+    "causal"
+  ]
+}
+{"id": 1752, "category": "schedule", "status": "archived", "region": "us-east", "ok": true, "note": "run-6", "expr": "76 - 42 = 34", "metrics": {"score": 0.804, "latency_ms": 132.7, "count": 324, "delta": -3.45}, "tags": ["cached", "batch", "beta"]}
+{
+  "id": 1753,
+  "category": "experiment",
+  "status": "pending",
+  "region": "eu-central",
+  "ok": true,
+  "note": "run-7",
+  "expr": "24 + 21 = 45",
+  "metrics": {
+    "score": 0.686,
+    "latency_ms": 35.0,
+    "count": 351,
+    "delta": 2.24
+  },
+  "tags": [
+    "elastic",
+    "causal",
+    "low-mem"
+  ]
+}
+{"id": 1754, "category": "sensor", "status": "verified", "region": "ap-south", "ok": false, "note": "run-8", "expr": "36 - 13 = 23", "metrics": {"score": 0.317, "latency_ms": 77.8, "count": 329, "delta": -0.56}, "tags": ["batch", "causal"]}
+{
+  "id": 1755,
+  "category": "ledger",
+  "status": "active",
+  "region": "ap-south",
+  "ok": false,
+  "note": "run-9",
+  "expr": "53 + 44 = 97",
+  "metrics": {
+    "score": 0.33,
+    "latency_ms": 135.6,
+    "count": 174,
+    "delta": -3.47
+  },
+  "tags": [
+    "cached",
+    "cpu",
+    "prod",
+    "stream"
+  ]
+}
+{"id": 1756, "category": "audit", "status": "queued", "region": "us-west", "ok": false, "note": "run-10", "expr": "64 + 19 = 83", "metrics": {"score": 0.36, "latency_ms": 44.0, "count": 508, "delta": -0.08}, "tags": ["local", "causal", "prod", "batch"]}
+{
+  "id": 1757,
+  "category": "audit",
+  "status": "synced",
+  "region": "us-west",
+  "ok": false,
+  "note": "run-11",
+  "expr": "20 * 25 = 500",
+  "metrics": {
+    "score": 0.249,
+    "latency_ms": 89.2,
+    "count": 447,
+    "delta": 1.46
+  },
+  "tags": [
+    "causal",
+    "gpu"
+  ]
+}
+{"id": 1758, "category": "experiment", "status": "verified", "region": "us-west", "ok": false, "note": "run-12", "expr": "90 + 83 = 173", "metrics": {"score": 0.633, "latency_ms": 70.5, "count": 48, "delta": -1.66}, "tags": ["gpu", "low-mem", "sparse", "causal"]}
+{
+  "id": 1759,
+  "category": "inventory",
+  "status": "synced",
+  "region": "eu-central",
+  "ok": false,
+  "note": null,
+  "expr": "12 - 35 = -23",
+  "metrics": {
+    "score": 0.906,
+    "latency_ms": 15.3,
+    "count": 118,
+    "delta": 4.71
+  },
+  "tags": [
+    "cached",
+    "beta",
+    "cpu"
+  ]
+}
+{"id": 1760, "category": "schedule", "status": "active", "region": "us-east", "ok": false, "note": "run-14", "expr": "8 - 32 = -24", "metrics": {"score": 0.253, "latency_ms": 214.3, "count": 161, "delta": -2.94}, "tags": ["cached", "prod", "stream", "batch"]}
+{
+  "id": 1761,
+  "category": "telemetry",
+  "status": "active",
+  "region": "eu-central",
+  "ok": true,
+  "note": "run-15",
+  "expr": "4 + 25 = 29",
+  "metrics": {
+    "score": 0.947,
+    "latency_ms": 68.3,
+    "count": 413,
+    "delta": -0.74
+  },
+  "tags": [
+    "prod",
+    "batch",
+    "gpu",
+    "cpu"
+  ]
+}
+{"id": 1762, "category": "inventory", "status": "queued", "region": "ap-south", "ok": true, "note": null, "expr": "70 * 2 = 140", "metrics": {"score": 0.806, "latency_ms": 236.4, "count": 512, "delta": -3.26}, "tags": ["sparse", "local", "gpu"]}
+{
+  "id": 1763,
+  "category": "ledger",
+  "status": "pending",
+  "region": "eu-central",
+  "ok": false,
+  "note": "run-17",
+  "expr": "70 - 65 = 5",
+  "metrics": {
+    "score": 0.938,
+    "latency_ms": 231.8,
+    "count": 134,
+    "delta": -4.99
+  },
+  "tags": [
+    "sparse",
+    "cached",
+    "elastic"
+  ]
+}
+{"id": 1764, "category": "audit", "status": "pending", "region": "eu-central", "ok": false, "note": null, "expr": "63 - 32 = 31", "metrics": {"score": 0.766, "latency_ms": 137.7, "count": 315, "delta": -3.65}, "tags": ["sparse", "prod", "gpu", "cpu"]}
+{
+  "id": 1765,
+  "category": "ledger",
+  "status": "active",
+  "region": "eu-central",
+  "ok": false,
+  "note": "run-19",
+  "expr": "31 + 20 = 51",
+  "metrics": {
+    "score": 0.114,
+    "latency_ms": 151.3,
+    "count": 490,
+    "delta": 4.41
+  },
+  "tags": [
+    "causal",
+    "prod",
+    "batch"
+  ]
+}
+{"id": 1766, "category": "schedule", "status": "active", "region": "eu-central", "ok": false, "note": "run-20", "expr": "39 + 44 = 83", "metrics": {"score": 0.616, "latency_ms": 73.8, "count": 99, "delta": -1.14}, "tags": ["beta", "cached"]}
+{
+  "id": 1767,
+  "category": "inventory",
+  "status": "active",
+  "region": "eu-central",
+  "ok": true,
+  "note": "run-21",
+  "expr": "91 * 54 = 4914",
+  "metrics": {
+    "score": 0.26,
+    "latency_ms": 163.7,
+    "count": 288,
+    "delta": -1.3
+  },
+  "tags": [
+    "gpu",
+    "prod",
+    "local"
+  ]
+}
+{"id": 1768, "category": "audit", "status": "pending", "region": "us-west", "ok": true, "note": null, "expr": "42 - 60 = -18", "metrics": {"score": 0.454, "latency_ms": 190.4, "count": 507, "delta": 3.28}, "tags": ["elastic", "beta", "cached", "local"]}
+{
+  "id": 1769,
+  "category": "experiment",
+  "status": "synced",
+  "region": "eu-central",
+  "ok": false,
+  "note": "run-23",
+  "expr": "18 + 84 = 102",
+  "metrics": {
+    "score": 0.842,
+    "latency_ms": 216.6,
+    "count": 281,
+    "delta": 0.2
+  },
+  "tags": [
+    "stream",
+    "elastic"
+  ]
+}
+{"id": 1770, "category": "inventory", "status": "synced", "region": "eu-central", "ok": false, "note": "run-24", "expr": "29 + 84 = 113", "metrics": {"score": 0.331, "latency_ms": 142.8, "count": 246, "delta": 0.61}, "tags": ["beta", "batch", "cached"]}
+{
+  "id": 1771,
+  "category": "telemetry",
+  "status": "archived",
+  "region": "us-west",
+  "ok": false,
+  "note": "run-25",
+  "expr": "94 * 85 = 7990",
+  "metrics": {
+    "score": 0.577,
+    "latency_ms": 197.4,
+    "count": 209,
+    "delta": 3.36
+  },
+  "tags": [
+    "cpu",
+    "sparse",
+    "cached"
+  ]
+}
+{"id": 1772, "category": "schedule", "status": "queued", "region": "ca-central", "ok": true, "note": "run-26", "expr": "37 + 72 = 109", "metrics": {"score": 0.89, "latency_ms": 48.6, "count": 504, "delta": -4.88}, "tags": ["alpha", "low-mem", "stream", "cached"]}
+{
+  "id": 1773,
+  "category": "telemetry",
+  "status": "archived",
+  "region": "us-west",
+  "ok": true,
+  "note": null,
+  "expr": "85 - 24 = 61",
+  "metrics": {
+    "score": 0.654,
+    "latency_ms": 233.9,
+    "count": 234,
+    "delta": -4.55
+  },
+  "tags": [
+    "local",
+    "batch",
+    "sparse",
+    "causal"
+  ]
+}
+{"id": 1774, "category": "schedule", "status": "synced", "region": "us-east", "ok": true, "note": null, "expr": "38 - 72 = -34", "metrics": {"score": 0.983, "latency_ms": 75.1, "count": 198, "delta": 4.02}, "tags": ["low-mem", "batch", "sparse", "local"]}
+{
+  "id": 1775,
+  "category": "schedule",
+  "status": "synced",
+  "region": "us-east",
+  "ok": false,
+  "note": "run-29",
+  "expr": "29 * 78 = 2262",
+  "metrics": {
+    "score": 0.902,
+    "latency_ms": 4.0,
+    "count": 455,
+    "delta": 1.9
+  },
+  "tags": [
+    "causal",
+    "low-mem"
+  ]
+}
+{"id": 1776, "category": "experiment", "status": "archived", "region": "ap-south", "ok": false, "note": "run-30", "expr": "78 - 83 = -5", "metrics": {"score": 0.498, "latency_ms": 106.4, "count": 290, "delta": 3.15}, "tags": ["beta", "prod", "cpu", "stream"]}
+{
+  "id": 1777,
+  "category": "ledger",
+  "status": "pending",
+  "region": "us-east",
+  "ok": true,
+  "note": null,
+  "expr": "13 - 82 = -69",
+  "metrics": {
+    "score": 0.914,
+    "latency_ms": 240.4,
+    "count": 12,
+    "delta": 4.33
+  },
+  "tags": [
+    "low-mem",
+    "sparse"
+  ]
+}
+{"id": 1778, "category": "ledger", "status": "synced", "region": "us-east", "ok": true, "note": "run-32", "expr": "29 - 31 = -2", "metrics": {"score": 0.34, "latency_ms": 24.4, "count": 335, "delta": -4.82}, "tags": ["cpu", "gpu", "batch"]}
+{
+  "id": 1779,
+  "categ

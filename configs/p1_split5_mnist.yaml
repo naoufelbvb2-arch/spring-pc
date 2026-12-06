@@ -1,0 +1,46 @@
+name: p1_split5_mnist
+benchmark: split_mnist
+num_tasks: 5
+epochs_per_task: 5
+batch_size: 128
+seeds: [42, 123, 456]
+variants:
+  - Model_A_Baseline
+  - P1_Dense_SpringPC
+  - Model_B_MatchedBudget
+  - Model_D_OracleEWC
+data_dir: data
+output_dir: outputs/p1_split5_mnist
+device: auto
+eval_masked_heads: true
+
+model:
+  dims: [784, 256, 128, 10]
+  activation: silu
+  input_norm: zero_preserving
+  weight_init_mode: kaiming_normal
+  T_relax: 15
+  eta_x: 0.05
+  beta_ce: 1.0
+  eta_w: 0.002
+  rho_v: 0.99
+  eps_v: 1.0e-6
+  eta_min: 0.0002
+  eta_max: 100.0
+  sparsity_mode: none
+  plasticity:
+    enabled: true
+    strategy: local_curvature
+    lambda_max: 100.0
+    eta_lambda: 0.5
+    lambda_f: 0.05
+    lambda_p: 0.0005
+    tau_m: 0.70
+    tau_z0: 1.0
+    c_tau: 1.5
+    kappa_floor: 0.15
+    rho_w: 0.95
+    eps: 1.0e-8
+    ewc_lambda: 0.0005
+    ewc_normalize: true
+    compress_tri_state: false

@@ -1,0 +1,91 @@
+name: p3_m3b_continual_4dom
+mode: continual_4dom
+data_dir: data/text
+output_dir: outputs/p3_m3b_continual_4dom
+seeds: [42, 123, 456]
+device: auto
+batch_size: 16
+total_steps: 1500
+eval_every: 300
+eval_batches: 24
+gen_tokens: 160
+gen_temperature: 0.8
+bp_lr: 0.003
+bp_weight_decay: 0.01
+variants:
+  - Ref_Backprop_AdamW
+  - P3_Pure_iPC_Compressed
+  - P3_Spring_iPC_Dense
+  - P3_iPC_OracleEWC
+  - P3_Spring_iPC_DendriticFFN
+
+model:
+  arch:
+    vocab_size: 97
+    seq_len: 64
+    n_blocks: 2
+    d_model: 128
+    n_heads: 4
+    d_ffn: 256
+    rms_norm_eps: 1.0e-5
+    use_qk_norm: true
+    trainable_embeddings: false
+    orthonormal_embeddings: true
+  ipc:
+    T_relax: 2
+    eta_x: 0.02
+    node_step_damping: true
+    beta_ce: 1.0
+    eta_w: 0.002
+    rho_v: 0.99
+    eps_v: 1.0e-18
+    eta_min: 1.0e-4
+    eta_max: 1.0e12
+    weight_decay: 0.01
+  plasticity:
+    enabled: true
+    eta_lambda: 0.55
+    lambda_max: 100.0
+    lambda_f: 0.05
+    lambda_p: 0.0001
+    tau_m: 0.65
+    tau_z0: 1.75
+    c_tau: 1.5
+    kappa_floor: 0.0
+    eps: 1.0e-12
+    global_ce_maturity: true
+    lm_head_eta_lambda_mult: 1.5
+    ewc_lambda: 1.5
+    compress_tri_state: true
+  dendritic:
+    enabled: true
+    neurogenesis_enabled: true
+    alpha_init: 0.25
+    k_wake: 64
+    gamma_d: 12.0
+    tau_min: 0.25
+    tau_max: 0.90
+    tau_margin: 1.75
+    tau_ema_alpha: 0.05
+    tau_min_steps: 15
+    eta_p: 0.05
+    tau_lock: 0.22
+    active_rf_top_k: 8
+    blackout_k_min: 26.0
+    T_probe_blackout: 5
+    T_cool: 60
+    occ_threshold: 0.50
+    imprint_target_mu: 1.0
+    sigma_jit: 0.05
+    d_ctx: 128
+    ctx_alpha: 0.04
+    ctx_mode: bilinear_bigram
+    ctx_warmup_pos: 16
+  readout:
+    enabled: true
+    n_slots: 16
+    n_init: 4
+    k_wake: 4
+    tau_margin: 1.75
+    blackout_k_min: 1.50
+    active_rf_top_k: 8
